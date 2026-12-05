@@ -1,8 +1,8 @@
 package edu.upc.sistemas.edumatricula.config;
 
-import edu.upc.sistemas.edumatricula.iam.modelo.Rol;
-import edu.upc.sistemas.edumatricula.iam.modelo.Usuario;
-import edu.upc.sistemas.edumatricula.iam.repositorio.UsuarioRepository;
+import edu.upc.sistemas.edumatricula.iam.dominio.Rol;
+import edu.upc.sistemas.edumatricula.iam.dominio.Usuario;
+import edu.upc.sistemas.edumatricula.iam.infraestructura.UsuarioRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;

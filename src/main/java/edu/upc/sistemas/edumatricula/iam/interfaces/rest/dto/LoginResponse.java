@@ -1,7 +1,7 @@
-package edu.upc.sistemas.edumatricula.iam.api.dto;
+package edu.upc.sistemas.edumatricula.iam.interfaces.rest.dto;
 
-import edu.upc.sistemas.edumatricula.iam.modelo.Rol;
-import edu.upc.sistemas.edumatricula.iam.servicio.SesionIniciada;
+import edu.upc.sistemas.edumatricula.iam.aplicacion.SesionIniciada;
+import edu.upc.sistemas.edumatricula.iam.dominio.Rol;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(description = "Sesión iniciada")

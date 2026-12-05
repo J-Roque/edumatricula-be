@@ -1,4 +1,4 @@
-package edu.upc.sistemas.edumatricula.iam.servicio;
+package edu.upc.sistemas.edumatricula.iam.aplicacion;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -8,9 +8,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import edu.upc.sistemas.edumatricula.excepcion.CredencialesInvalidasException;
-import edu.upc.sistemas.edumatricula.iam.modelo.Rol;
-import edu.upc.sistemas.edumatricula.iam.modelo.Usuario;
-import edu.upc.sistemas.edumatricula.iam.repositorio.UsuarioRepository;
+import edu.upc.sistemas.edumatricula.iam.dominio.Rol;
+import edu.upc.sistemas.edumatricula.iam.dominio.Usuario;
+import edu.upc.sistemas.edumatricula.iam.infraestructura.UsuarioRepository;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

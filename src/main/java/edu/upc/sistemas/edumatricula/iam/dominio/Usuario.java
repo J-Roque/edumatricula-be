@@ -1,4 +1,4 @@
-package edu.upc.sistemas.edumatricula.iam.modelo;
+package edu.upc.sistemas.edumatricula.iam.dominio;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

@@ -1,4 +1,4 @@
-package edu.upc.sistemas.edumatricula.iam.api;
+package edu.upc.sistemas.edumatricula.iam.interfaces.rest;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -7,9 +7,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.jayway.jsonpath.JsonPath;
 import edu.upc.sistemas.edumatricula.excepcion.CredencialesInvalidasException;
-import edu.upc.sistemas.edumatricula.iam.modelo.Rol;
-import edu.upc.sistemas.edumatricula.iam.modelo.Usuario;
-import edu.upc.sistemas.edumatricula.iam.repositorio.UsuarioRepository;
+import edu.upc.sistemas.edumatricula.iam.dominio.Rol;
+import edu.upc.sistemas.edumatricula.iam.dominio.Usuario;
+import edu.upc.sistemas.edumatricula.iam.infraestructura.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

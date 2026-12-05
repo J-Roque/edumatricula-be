@@ -1,8 +1,8 @@
-package edu.upc.sistemas.edumatricula.iam.api;
+package edu.upc.sistemas.edumatricula.iam.interfaces.rest;
 
-import edu.upc.sistemas.edumatricula.iam.api.dto.LoginRequest;
-import edu.upc.sistemas.edumatricula.iam.api.dto.LoginResponse;
-import edu.upc.sistemas.edumatricula.iam.servicio.AuthService;
+import edu.upc.sistemas.edumatricula.iam.aplicacion.AuthService;
+import edu.upc.sistemas.edumatricula.iam.interfaces.rest.dto.LoginRequest;
+import edu.upc.sistemas.edumatricula.iam.interfaces.rest.dto.LoginResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;

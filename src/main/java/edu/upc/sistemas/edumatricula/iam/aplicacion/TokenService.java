@@ -1,8 +1,8 @@
-package edu.upc.sistemas.edumatricula.iam.servicio;
+package edu.upc.sistemas.edumatricula.iam.aplicacion;
 
 import edu.upc.sistemas.edumatricula.config.seguridad.JwtConfig;
 import edu.upc.sistemas.edumatricula.config.seguridad.SeguridadProperties;
-import edu.upc.sistemas.edumatricula.iam.modelo.Usuario;
+import edu.upc.sistemas.edumatricula.iam.dominio.Usuario;
 import java.time.Duration;
 import java.time.Instant;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;

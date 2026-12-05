@@ -1,8 +1,8 @@
-package edu.upc.sistemas.edumatricula.iam.servicio;
+package edu.upc.sistemas.edumatricula.iam.aplicacion;
 
 import edu.upc.sistemas.edumatricula.excepcion.CredencialesInvalidasException;
-import edu.upc.sistemas.edumatricula.iam.modelo.Usuario;
-import edu.upc.sistemas.edumatricula.iam.repositorio.UsuarioRepository;
+import edu.upc.sistemas.edumatricula.iam.dominio.Usuario;
+import edu.upc.sistemas.edumatricula.iam.infraestructura.UsuarioRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

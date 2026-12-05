@@ -1,4 +1,4 @@
-package edu.upc.sistemas.edumatricula.iam.modelo;
+package edu.upc.sistemas.edumatricula.iam.dominio;
 
 /**
  * Roles del sistema. Cada usuario tiene uno solo.
