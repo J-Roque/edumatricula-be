@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: edumatricula-postgres
+    environment:
+      POSTGRES_DB: edumatricula
+      POSTGRES_USER: ${DB_USERNAME:-edumatricula}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-edumatricula}
+    ports:
+      - "5432:5432"
+    volumes:
+      - edumatricula-datos:/var/lib/postgresql
+
+volumes:
+  edumatricula-datos:
