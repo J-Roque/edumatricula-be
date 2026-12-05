@@ -11,18 +11,18 @@ Proyecto del curso IS303 Open Source Software (UPC, ciclo 2026-25).
 
 | Tecnología | Versión | Uso |
 |---|---|---|
-| Java | 17 | Lenguaje |
+| Java (Eclipse Temurin) | 25 LTS | Lenguaje |
 | Spring Boot | 4.1.3 | Web, Data JPA, Security y Validation |
 | Spring Security OAuth2 Resource Server | Gestionada por Spring Boot | Firma y validación de tokens JWT |
 | springdoc-openapi | 3.2.1 | Documentación con Swagger UI |
 | PostgreSQL | 18 | Base de datos (se levanta con Docker) |
 | H2 | Gestionada por Spring Boot | Base de datos en memoria para las pruebas |
 | Testcontainers | Gestionada por Spring Boot | PostgreSQL real en la prueba de concurrencia |
-| Maven | Incluido (`mvnw`) | Build y dependencias |
+| Maven | 3.9.x (incluido con `mvnw`) | Build y dependencias |
 
 ## Requisitos
 
-- JDK 17 o superior
+- JDK 25 (por ejemplo, Eclipse Temurin 25). En IntelliJ, elegir ese SDK en *Project Structure*
 - Docker Desktop (para la base de datos)
 - Git
 
@@ -107,14 +107,20 @@ El código está en `edu.upc.sistemas.edumatricula`. Cada módulo del dominio (i
 
 ```
 edu.upc.sistemas.edumatricula.<modulo>/
-├── api/           Controladores REST
-│   └── dto/       Datos de entrada y salida (record)
-├── servicio/      Reglas de negocio y transacciones
-├── modelo/        Entidades JPA
-└── repositorio/   Repositorios Spring Data JPA
+├── interfaces/rest/   Controladores REST
+│   └── dto/           Datos de entrada y salida (record) validados con Bean Validation
+├── aplicacion/        Servicios con las reglas de negocio y @Transactional
+├── dominio/           Entidades JPA y objetos de valor
+└── infraestructura/   Repositorios Spring Data JPA
 ```
 
+Los nombres de los módulos van sin tildes: `iam`, `academico`, `matricula`, `evaluacion` y `reportes`.
+
 Lo común a todos los módulos (configuración, seguridad y manejo de errores) va en los paquetes `config` y `excepcion`.
+
+## Registro de eventos (logs)
+
+La API escribe sus eventos en la consola y en `logs/edumatricula.log`. El archivo rota cada día o al llegar a 10 MB y guarda 30 días de historial (configurado en `src/main/resources/logback-spring.xml`). La carpeta se cambia con la variable de entorno `LOG_PATH`. La carpeta `logs/` no se sube al repositorio.
 
 ## Flujo de trabajo con Git
 
@@ -169,7 +175,7 @@ Cada mensaje empieza con un prefijo que indica el tipo de cambio:
 
 ## Reglas del equipo
 
-- No subir `target/`, el archivo `.env`, contraseñas, claves ni URLs reales de servidores.
+- No subir `target/`, `logs/`, el archivo `.env`, contraseñas, claves ni URLs reales de servidores.
 - Antes de integrar en `develop`, ejecutar `./mvnw test` y comprobar que todas las pruebas pasen.
 
 ## Equipo

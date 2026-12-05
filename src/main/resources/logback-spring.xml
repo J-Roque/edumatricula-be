@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	Registro de eventos de la API.
+	Escribe en la consola y en logs/edumatricula.log. El archivo rota cada día o al llegar a 10 MB,
+	guarda 30 días de historial y no pasa de 1 GB en total.
+	La carpeta se cambia con la variable de entorno LOG_PATH.
+-->
+<configuration>
+	<include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+	<include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+
+	<property name="CARPETA_LOGS" value="${LOG_PATH:-logs}"/>
+
+	<appender name="ARCHIVO" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${CARPETA_LOGS}/edumatricula.log</file>
+		<encoder>
+			<pattern>${FILE_LOG_PATTERN}</pattern>
+			<charset>UTF-8</charset>
+		</encoder>
+		<rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+			<fileNamePattern>${CARPETA_LOGS}/edumatricula.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+			<maxFileSize>10MB</maxFileSize>
+			<maxHistory>30</maxHistory>
+			<totalSizeCap>1GB</totalSizeCap>
+		</rollingPolicy>
+	</appender>
+
+	<logger name="edu.upc.sistemas.edumatricula" level="INFO"/>
+
+	<root level="INFO">
+		<appender-ref ref="CONSOLE"/>
+		<appender-ref ref="ARCHIVO"/>
+	</root>
+</configuration>
