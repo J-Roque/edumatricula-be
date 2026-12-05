@@ -1,0 +1,523 @@
+{
+	"info": {
+		"name": "EduMatrícula API",
+		"description": "Pruebas de la API de EduMatrícula.\n\n1. Importar también el entorno **EduMatrícula Local** y seleccionarlo.\n2. Ejecutar primero la carpeta **1. Inicio de sesión**: guarda los tokens de cada rol.\n3. Luego ejecutar **2. Permisos por rol**.\n\nUsuarios de prueba: ver `postman/datos-prueba.sql`.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "tokenSecretaria",
+			"value": ""
+		},
+		{
+			"key": "tokenEstudiante",
+			"value": ""
+		},
+		{
+			"key": "tokenDocente",
+			"value": ""
+		}
+	],
+	"item": [
+		{
+			"name": "1. Inicio de sesión (HU01)",
+			"item": [
+				{
+					"name": "EP01 - Login secretaría",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"const respuesta = pm.response.json();",
+									"pm.test(\"Devuelve un token\", () => pm.expect(respuesta.token).to.be.a(\"string\").and.not.empty);",
+									"pm.test(\"El rol es SECRETARIA\", () => pm.expect(respuesta.rol).to.eql(\"SECRETARIA\"));",
+									"pm.collectionVariables.set(\"tokenSecretaria\", respuesta.token);"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"correo\": \"{{correoSecretaria}}\",\n  \"contrasena\": \"{{contrasenaSecretaria}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Credenciales correctas: devuelve token y rol."
+					}
+				},
+				{
+					"name": "Login estudiante",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"const respuesta = pm.response.json();",
+									"pm.test(\"Devuelve un token\", () => pm.expect(respuesta.token).to.be.a(\"string\").and.not.empty);",
+									"pm.test(\"El rol es ESTUDIANTE\", () => pm.expect(respuesta.rol).to.eql(\"ESTUDIANTE\"));",
+									"pm.collectionVariables.set(\"tokenEstudiante\", respuesta.token);"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"correo\": \"{{correoEstudiante}}\",\n  \"contrasena\": \"{{contrasenaEstudiante}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Guarda el token del estudiante para las pruebas de permisos."
+					}
+				},
+				{
+					"name": "Login docente",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"const respuesta = pm.response.json();",
+									"pm.test(\"Devuelve un token\", () => pm.expect(respuesta.token).to.be.a(\"string\").and.not.empty);",
+									"pm.test(\"El rol es DOCENTE\", () => pm.expect(respuesta.rol).to.eql(\"DOCENTE\"));",
+									"pm.collectionVariables.set(\"tokenDocente\", respuesta.token);"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"correo\": \"{{correoDocente}}\",\n  \"contrasena\": \"{{contrasenaDocente}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Guarda el token del docente para las pruebas de permisos."
+					}
+				},
+				{
+					"name": "EP02 - Contraseña incorrecta",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 401\", () => pm.response.to.have.status(401));",
+									"pm.test(\"Mensaje genérico\", () => pm.expect(pm.response.json().detail).to.eql(\"Correo o contraseña incorrectos\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"correo\": \"{{correoSecretaria}}\",\n  \"contrasena\": \"claveEquivocada\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Debe responder 401 con un mensaje genérico."
+					}
+				},
+				{
+					"name": "Correo no registrado",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 401\", () => pm.response.to.have.status(401));",
+									"pm.test(\"Mensaje genérico\", () => pm.expect(pm.response.json().detail).to.eql(\"Correo o contraseña incorrectos\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"correo\": \"noexiste@edumatricula.local\",\n  \"contrasena\": \"Cualquiera123!\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Mismo 401 y mismo mensaje que con la contraseña incorrecta."
+					}
+				},
+				{
+					"name": "Correo vacío",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 400\", () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"correo\": \"\",\n  \"contrasena\": \"{{contrasenaSecretaria}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Validación de datos: debe responder 400."
+					}
+				}
+			]
+		},
+		{
+			"name": "2. Permisos por rol",
+			"item": [
+				{
+					"name": "EP03 - Estudiante en ruta de secretaría",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 403\", () => pm.response.to.have.status(403));",
+									"pm.test(\"Mensaje correcto\", () => pm.expect(pm.response.json().detail).to.eql(\"No tiene permiso para realizar esta operación.\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenEstudiante}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/estudiantes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"estudiantes"
+							]
+						},
+						"description": "Un estudiante no puede listar estudiantes: 403."
+					}
+				},
+				{
+					"name": "Docente en ruta de secretaría",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 403\", () => pm.response.to.have.status(403));",
+									"pm.test(\"Mensaje correcto\", () => pm.expect(pm.response.json().detail).to.eql(\"No tiene permiso para realizar esta operación.\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenDocente}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/cursos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"cursos"
+							]
+						},
+						"description": "Un docente no puede listar cursos: 403."
+					}
+				},
+				{
+					"name": "Estudiante en ruta de docente",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 403\", () => pm.response.to.have.status(403));",
+									"pm.test(\"Mensaje correcto\", () => pm.expect(pm.response.json().detail).to.eql(\"No tiene permiso para realizar esta operación.\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenEstudiante}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/secciones/1/notas",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"secciones",
+								"1",
+								"notas"
+							]
+						},
+						"description": "Un estudiante no puede ver las notas de una sección: 403."
+					}
+				},
+				{
+					"name": "Sin token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 401\", () => pm.response.to.have.status(401));",
+									"pm.test(\"Mensaje correcto\", () => pm.expect(pm.response.json().detail).to.eql(\"Debe iniciar sesión para acceder a este recurso.\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/estudiantes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"estudiantes"
+							]
+						},
+						"description": "Petición sin cabecera Authorization: 401."
+					}
+				},
+				{
+					"name": "Token inválido",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 401\", () => pm.response.to.have.status(401));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "token-falso",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/estudiantes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"estudiantes"
+							]
+						},
+						"description": "Token falso o alterado: 401."
+					}
+				}
+			]
+		}
+	]
+}
