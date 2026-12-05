@@ -12,7 +12,8 @@ Proyecto del curso IS303 Open Source Software (UPC, ciclo 2026-25).
 | Tecnología | Versión | Uso |
 |---|---|---|
 | Java | 17 | Lenguaje |
-| Spring Boot | 4.1.x | Web, Data JPA, Security y Validation |
+| Spring Boot | 4.1.3 | Web, Data JPA, Security y Validation |
+| Spring Security OAuth2 Resource Server | Gestionada por Spring Boot | Firma y validación de tokens JWT |
 | springdoc-openapi | 3.2.1 | Documentación con Swagger UI |
 | PostgreSQL | 18 | Base de datos (se levanta con Docker) |
 | H2 | Gestionada por Spring Boot | Base de datos en memoria para las pruebas |
@@ -70,6 +71,35 @@ DB_PASSWORD=otra_contraseña
 ```
 
 La API lee los mismos valores de las variables de entorno `DB_URL`, `DB_USERNAME` y `DB_PASSWORD`.
+
+### Inicio de sesión y token JWT
+
+Todas las rutas piden un token, excepto `POST /api/auth/login` y Swagger. Al arrancar por primera vez, la API crea una cuenta de secretaría para poder entrar:
+
+| Dato | Valor por defecto (solo desarrollo) | Variable de entorno |
+|---|---|---|
+| Correo | `secretaria@edumatricula.local` | `SECRETARIA_CORREO` |
+| Contraseña | `Secretaria2026!` | `SECRETARIA_CONTRASENA` |
+
+Para probar en Swagger:
+
+1. Ejecutar `POST /api/auth/login` con el correo y la contraseña. La respuesta trae `token` y `rol`.
+2. Presionar **Authorize**, pegar el token y confirmar. Desde ahí, Swagger envía el token en cada petición.
+
+El token dura 8 horas. Otras variables de seguridad:
+
+| Variable | Valor por defecto | Para qué sirve |
+|---|---|---|
+| `JWT_SECRETO` | Clave de desarrollo | Firma de los tokens. En un servidor real debe cambiarse (mínimo 32 caracteres) |
+| `JWT_EXPIRACION_MINUTOS` | `480` | Duración del token |
+| `CORS_ORIGENES` | `http://localhost:4200` | Direcciones del frontend que pueden llamar a la API |
+
+Respuestas de error de seguridad (formato Problem Details):
+
+| Código | Cuándo |
+|---|---|
+| 401 | Correo o contraseña incorrectos, o petición sin token o con un token vencido |
+| 403 | El rol del usuario no tiene permiso para esa ruta |
 
 ## Estructura de paquetes
 
