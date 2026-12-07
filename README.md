@@ -94,12 +94,44 @@ El token dura 8 horas. Otras variables de seguridad:
 | `JWT_EXPIRACION_MINUTOS` | `480` | Duración del token |
 | `CORS_ORIGENES` | `http://localhost:4200` | Direcciones del frontend que pueden llamar a la API |
 
-Respuestas de error de seguridad (formato Problem Details):
+## Manejo de errores
 
-| Código | Cuándo |
-|---|---|
-| 401 | Correo o contraseña incorrectos, o petición sin token o con un token vencido |
-| 403 | El rol del usuario no tiene permiso para esa ruta |
+Todas las respuestas de error usan el formato **Problem Details** (`application/problem+json`). El `GlobalExceptionHandler` (paquete `excepcion`) arma la respuesta; los servicios solo lanzan la excepción que corresponde:
+
+| Código | Cuándo | Qué lanzar en el servicio |
+|---|---|---|
+| 400 | Datos inválidos, JSON mal formado o parámetro con tipo incorrecto | Nada: basta con `@Valid` en el controlador y las anotaciones de Bean Validation en el DTO |
+| 401 | Credenciales incorrectas, o petición sin token o con un token vencido | Nada: lo maneja Spring Security |
+| 403 | El rol del usuario no tiene permiso para esa ruta | Nada: lo maneja Spring Security |
+| 404 | El recurso no existe | `RecursoNoEncontradoException` |
+| 409 | Registro duplicado (DNI, correo, código de curso, etc.) | `RecursoDuplicadoException` |
+| 422 | Se incumple una regla de negocio (sin vacantes, cruce de horario, prerrequisito, límite de créditos, plazo vencido) | `ReglaNegocioException` |
+| 500 | Error no previsto | Nada: se registra en el log y el usuario recibe un mensaje genérico |
+
+Ejemplo en un servicio:
+
+```java
+Estudiante estudiante = estudianteRepository.findById(id)
+        .orElseThrow(() -> new RecursoNoEncontradoException("No existe el estudiante con id " + id));
+
+if (estudianteRepository.existsByDni(dni)) {
+    throw new RecursoDuplicadoException("Ya existe un estudiante con el DNI " + dni);
+}
+```
+
+Respuesta 404:
+
+```json
+{ "status": 404, "title": "Not Found", "detail": "No existe el estudiante con id 7", "instance": "/api/estudiantes/7" }
+```
+
+En los errores de validación (400) se agrega `errores`, con el mensaje de cada campo. El frontend puede mostrarlos junto a cada campo del formulario:
+
+```json
+{ "status": 400, "title": "Bad Request", "detail": "Los datos enviados no son válidos.", "errores": { "dni": "El DNI debe tener 8 dígitos" } }
+```
+
+El mensaje del campo `detail` es el que ve el usuario, así que debe estar en español y ser claro.
 
 ## Estructura de paquetes
 
