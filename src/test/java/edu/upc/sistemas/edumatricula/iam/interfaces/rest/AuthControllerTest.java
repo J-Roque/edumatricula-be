@@ -91,7 +91,8 @@ class AuthControllerTest {
 	@Test
 	void debeResponder400SiFaltaElCorreo() throws Exception {
 		mockMvc.perform(login("", CONTRASENA_SECRETARIA))
-				.andExpect(status().isBadRequest());
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errores.correo").value("El correo es obligatorio"));
 	}
 
 	private String iniciarSesion(String correo, String contrasena) throws Exception {
