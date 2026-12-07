@@ -17,6 +17,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -133,6 +135,20 @@ class GlobalExceptionHandlerTest {
 	}
 
 	@Test
+	void debeResponder409SiDosUsuariosModificanElMismoRegistroALaVez() throws Exception {
+		mockMvc.perform(get("/prueba/modificacion-simultanea"))
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.detail").value(GlobalExceptionHandler.MENSAJE_MODIFICACION_SIMULTANEA));
+	}
+
+	@Test
+	void debeResponder403SiElServicioDetectaQueElRecursoEsDeOtroUsuario() throws Exception {
+		mockMvc.perform(get("/prueba/recurso-ajeno"))
+				.andExpect(status().isForbidden())
+				.andExpect(jsonPath("$.detail").value(GlobalExceptionHandler.MENSAJE_SIN_PERMISO));
+	}
+
+	@Test
 	void debeResponder422SiSeIncumpleUnaReglaDeNegocio() throws Exception {
 		mockMvc.perform(get("/prueba/regla-negocio"))
 				.andExpect(status().isUnprocessableContent())
@@ -183,6 +199,16 @@ class GlobalExceptionHandlerTest {
 		@GetMapping("/prueba/restriccion-bd")
 		String restriccionBaseDeDatos() {
 			throw new DataIntegrityViolationException("could not execute statement [uk_estudiante_dni]");
+		}
+
+		@GetMapping("/prueba/modificacion-simultanea")
+		String modificacionSimultanea() {
+			throw new ObjectOptimisticLockingFailureException("Seccion", 1L);
+		}
+
+		@GetMapping("/prueba/recurso-ajeno")
+		String recursoAjeno() {
+			throw new AccessDeniedException("La sección no pertenece al docente");
 		}
 
 		@GetMapping("/prueba/regla-negocio")

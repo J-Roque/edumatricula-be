@@ -103,8 +103,10 @@ Todas las respuestas de error usan el formato **Problem Details** (`application/
 | 400 | Datos inválidos, JSON mal formado o parámetro con tipo incorrecto | Nada: basta con `@Valid` en el controlador y las anotaciones de Bean Validation en el DTO |
 | 401 | Credenciales incorrectas, o petición sin token o con un token vencido | Nada: lo maneja Spring Security |
 | 403 | El rol del usuario no tiene permiso para esa ruta | Nada: lo maneja Spring Security |
+| 403 | El rol sí tiene permiso, pero el recurso es de otro usuario (un docente con una sección ajena, un estudiante que pide las notas de otro) | `AccessDeniedException` de Spring Security, lanzada en el servicio |
 | 404 | El recurso no existe | `RecursoNoEncontradoException` |
 | 409 | Registro duplicado (DNI, correo, código de curso, etc.) | `RecursoDuplicadoException` |
+| 409 | Dos usuarios modificaron el mismo registro a la vez (por ejemplo, el último cupo de una sección) | Nada: lo lanza JPA cuando la entidad tiene `@Version` |
 | 422 | Se incumple una regla de negocio (sin vacantes, cruce de horario, prerrequisito, límite de créditos, plazo vencido) | `ReglaNegocioException` |
 | 500 | Error no previsto | Nada: se registra en el log y el usuario recibe un mensaje genérico |
 
@@ -117,7 +119,13 @@ Estudiante estudiante = estudianteRepository.findById(id)
 if (estudianteRepository.existsByDni(dni)) {
     throw new RecursoDuplicadoException("Ya existe un estudiante con el DNI " + dni);
 }
+
+if (!seccion.getDocente().getCorreo().equals(correoDelUsuario)) {
+    throw new AccessDeniedException("La sección no pertenece al docente");
+}
 ```
+
+El mensaje de `AccessDeniedException` no se muestra: el usuario siempre recibe "No tiene permiso para realizar esta operación.", para no dar pistas sobre datos ajenos.
 
 Respuesta 404:
 

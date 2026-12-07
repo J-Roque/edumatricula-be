@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -42,9 +43,11 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
  *   <tr><th>Código</th><th>Cuándo</th><th>Cómo se provoca</th></tr>
  *   <tr><td>400</td><td>Datos inválidos o JSON mal formado</td><td>{@code @Valid} en el controlador</td></tr>
  *   <tr><td>401</td><td>Sin sesión o credenciales incorrectas</td><td>Spring Security</td></tr>
- *   <tr><td>403</td><td>El rol no tiene permiso</td><td>Spring Security</td></tr>
+ *   <tr><td>403</td><td>El rol no tiene permiso, o el recurso es de otro usuario</td>
+ *       <td>Spring Security, o {@code AccessDeniedException} en el servicio</td></tr>
  *   <tr><td>404</td><td>El recurso no existe</td><td>{@link RecursoNoEncontradoException}</td></tr>
- *   <tr><td>409</td><td>Registro duplicado</td><td>{@link RecursoDuplicadoException}</td></tr>
+ *   <tr><td>409</td><td>Registro duplicado, o dos usuarios modificaron el mismo dato a la vez</td>
+ *       <td>{@link RecursoDuplicadoException}, o el bloqueo optimista ({@code @Version})</td></tr>
  *   <tr><td>422</td><td>Se incumple una regla de negocio</td><td>{@link ReglaNegocioException}</td></tr>
  *   <tr><td>500</td><td>Error no previsto</td><td>Cualquier otra excepción (se registra en el log)</td></tr>
  * </table>
@@ -61,6 +64,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	static final String MENSAJE_RUTA_INEXISTENTE = "La ruta solicitada no existe.";
 	static final String MENSAJE_CONFLICTO_DATOS =
 			"La operación no se puede completar porque entra en conflicto con datos ya registrados.";
+	static final String MENSAJE_MODIFICACION_SIMULTANEA =
+			"Otro usuario modificó estos datos al mismo tiempo. Actualice la información e intente nuevamente.";
 	static final String MENSAJE_ERROR_INESPERADO = "Ocurrió un error inesperado. Intente nuevamente más tarde.";
 
 	// ---------------------------------------------------------------- Seguridad (401 y 403)
@@ -105,6 +110,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	ProblemDetail conflictoDeDatos(DataIntegrityViolationException excepcion) {
 		log.warn("Restricción de la base de datos incumplida: {}", excepcion.getMostSpecificCause().getMessage());
 		return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, MENSAJE_CONFLICTO_DATOS);
+	}
+
+	/**
+	 * Dos usuarios modificaron el mismo registro a la vez y el bloqueo optimista ({@code @Version}) rechazó al segundo.
+	 * Por ejemplo, dos estudiantes que toman el último cupo de una sección (escenario EP13).
+	 */
+	@ExceptionHandler(OptimisticLockingFailureException.class)
+	ProblemDetail modificacionSimultanea(OptimisticLockingFailureException excepcion) {
+		log.info("Modificación simultánea rechazada por el bloqueo optimista: {}", excepcion.getMessage());
+		return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, MENSAJE_MODIFICACION_SIMULTANEA);
 	}
 
 	// ---------------------------------------------------------------- Errores de la petición (400, 404 y 405)
