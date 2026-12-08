@@ -1,7 +1,7 @@
 {
 	"info": {
 		"name": "EduMatrícula API",
-		"description": "Pruebas de la API de EduMatrícula.\n\n1. Importar también el entorno **EduMatrícula Local** y seleccionarlo.\n2. Ejecutar primero la carpeta **1. Inicio de sesión**: guarda los tokens de cada rol.\n3. Luego ejecutar **2. Permisos por rol**.\n\nUsuarios de prueba: ver `postman/datos-prueba.sql`.",
+		"description": "Pruebas de la API de EduMatrícula.\n\n1. Importar también el entorno **EduMatrícula Local** y seleccionarlo.\n2. Ejecutar primero la carpeta **1. Inicio de sesión**: guarda los tokens de cada rol.\n3. Luego ejecutar **2. Permisos por rol** y **3. Periodos y secciones**.\n\nUsuarios de prueba: ver `postman/datos-prueba.sql`.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"variable": [
@@ -15,6 +15,34 @@
 		},
 		{
 			"key": "tokenDocente",
+			"value": ""
+		},
+		{
+			"key": "sufijo",
+			"value": ""
+		},
+		{
+			"key": "codigoCurso",
+			"value": ""
+		},
+		{
+			"key": "codigoPeriodo",
+			"value": ""
+		},
+		{
+			"key": "cursoId",
+			"value": ""
+		},
+		{
+			"key": "docenteId",
+			"value": ""
+		},
+		{
+			"key": "periodoId",
+			"value": ""
+		},
+		{
+			"key": "seccionId",
 			"value": ""
 		}
 	],
@@ -515,6 +543,542 @@
 							]
 						},
 						"description": "Token falso o alterado: 401."
+					}
+				}
+			]
+		},
+		{
+			"name": "3. Periodos y secciones (HU04)",
+			"description": "Ejecutar después de **1. Inicio de sesión** (usa el token de secretaría). Crea su propio curso, docente y periodo en cada ejecución.",
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{tokenSecretaria}}",
+						"type": "string"
+					}
+				]
+			},
+			"item": [
+				{
+					"name": "Preparar - crear curso",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const sufijo = Date.now().toString().slice(-6);",
+									"pm.collectionVariables.set(\"codigoCurso\", \"PB\" + sufijo);",
+									"pm.collectionVariables.set(\"codigoPeriodo\", \"P\" + sufijo);",
+									"pm.collectionVariables.set(\"sufijo\", sufijo);"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"cursoId\", pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/cursos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"cursos"
+							]
+						},
+						"description": "Crea un curso nuevo para las secciones. Los códigos cambian en cada ejecución.",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"codigo\": \"{{codigoCurso}}\",\n  \"nombre\": \"Pastelería básica\",\n  \"creditos\": 3\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Preparar - crear docente",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"docenteId\", pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/docentes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"docentes"
+							]
+						},
+						"description": "Crea el docente que se asignará a las secciones.",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombres\": \"Rosa\",\n  \"apellidos\": \"Huamán\",\n  \"especialidad\": \"Pastelería\",\n  \"correo\": \"rosa{{sufijo}}@edumatricula.local\",\n  \"telefono\": \"999888777\",\n  \"correo_per\": \"rosa{{sufijo}}@gmail.com\",\n  \"passwordInicial\": \"Docente2026!\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "CA04.1 - Crear periodo",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+									"const periodo = pm.response.json();",
+									"pm.test(\"Queda ABIERTO\", () => pm.expect(periodo.estado).to.eql(\"ABIERTO\"));",
+									"pm.collectionVariables.set(\"periodoId\", periodo.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/periodos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"periodos"
+							]
+						},
+						"description": "Fechas válidas: el periodo se guarda abierto.",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"codigo\": \"{{codigoPeriodo}}\",\n  \"inicioMatricula\": \"2027-03-01\",\n  \"finMatricula\": \"2027-03-15\",\n  \"finRetiro\": \"2027-04-01\",\n  \"maxCreditos\": 22\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "CA04.1 - Fin de matrícula antes del inicio",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 422\", () => pm.response.to.have.status(422));",
+									"pm.test(\"Mensaje correcto\", () => pm.expect(pm.response.json().detail).to.include(\"posterior a su inicio\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/periodos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"periodos"
+							]
+						},
+						"description": "El fin de la matrícula no es posterior a su inicio: 422.",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"codigo\": \"{{codigoPeriodo}}-X\",\n  \"inicioMatricula\": \"2027-03-01\",\n  \"finMatricula\": \"2027-02-20\",\n  \"finRetiro\": \"2027-04-01\",\n  \"maxCreditos\": 22\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Periodo con código repetido",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 409\", () => pm.response.to.have.status(409));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/periodos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"periodos"
+							]
+						},
+						"description": "El código del periodo ya existe: 409.",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"codigo\": \"{{codigoPeriodo}}\",\n  \"inicioMatricula\": \"2027-03-01\",\n  \"finMatricula\": \"2027-03-15\",\n  \"finRetiro\": \"2027-04-01\",\n  \"maxCreditos\": 22\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Listar periodos",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Devuelve una lista\", () => pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/periodos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"periodos"
+							]
+						},
+						"description": ""
+					}
+				},
+				{
+					"name": "CA04.2 - Crear sección",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+									"const seccion = pm.response.json();",
+									"pm.test(\"Tiene dos bloques horarios\", () => pm.expect(seccion.horarios).to.have.lengthOf(2));",
+									"pm.collectionVariables.set(\"seccionId\", seccion.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/secciones",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"secciones"
+							]
+						},
+						"description": "Curso, docente, vacantes mayores que 0 y bloques horarios: la sección queda en el periodo.",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"periodoId\": {{periodoId}},\n  \"cursoId\": {{cursoId}},\n  \"docenteId\": {{docenteId}},\n  \"codigo\": \"{{codigoCurso}}-A\",\n  \"vacantes\": 30,\n  \"aula\": \"A-201\",\n  \"horarios\": [\n    {\n      \"diaSemana\": \"LUNES\",\n      \"horaInicio\": \"08:00\",\n      \"horaFin\": \"10:00\"\n    },\n    {\n      \"diaSemana\": \"MIERCOLES\",\n      \"horaInicio\": \"08:00\",\n      \"horaFin\": \"10:00\"\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "EP06 - Docente con secciones que se cruzan",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 422\", () => pm.response.to.have.status(422));",
+									"pm.test(\"Mensaje correcto\", () => pm.expect(pm.response.json().detail).to.include(\"ya tiene la sección\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/secciones",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"secciones"
+							]
+						},
+						"description": "El mismo docente ya dicta el lunes de 8:00 a 10:00: 422.",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"periodoId\": {{periodoId}},\n  \"cursoId\": {{cursoId}},\n  \"docenteId\": {{docenteId}},\n  \"codigo\": \"{{codigoCurso}}-B\",\n  \"vacantes\": 30,\n  \"aula\": \"A-201\",\n  \"horarios\": [\n    {\n      \"diaSemana\": \"LUNES\",\n      \"horaInicio\": \"09:00\",\n      \"horaFin\": \"11:00\"\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Sección sin bloque horario",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 400\", () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/secciones",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"secciones"
+							]
+						},
+						"description": "La sección necesita al menos un bloque horario: 400.",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"periodoId\": {{periodoId}},\n  \"cursoId\": {{cursoId}},\n  \"docenteId\": {{docenteId}},\n  \"codigo\": \"{{codigoCurso}}-C\",\n  \"vacantes\": 30,\n  \"aula\": \"A-201\",\n  \"horarios\": []\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Sección con vacantes en 0",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 400\", () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/secciones",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"secciones"
+							]
+						},
+						"description": "Las vacantes deben ser mayores que 0: 400.",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"periodoId\": {{periodoId}},\n  \"cursoId\": {{cursoId}},\n  \"docenteId\": {{docenteId}},\n  \"codigo\": \"{{codigoCurso}}-D\",\n  \"vacantes\": 0,\n  \"aula\": \"A-201\",\n  \"horarios\": [\n    {\n      \"diaSemana\": \"LUNES\",\n      \"horaInicio\": \"08:00\",\n      \"horaFin\": \"10:00\"\n    },\n    {\n      \"diaSemana\": \"MIERCOLES\",\n      \"horaInicio\": \"08:00\",\n      \"horaFin\": \"10:00\"\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Editar sección",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Vacantes actualizadas\", () => pm.expect(pm.response.json().vacantes).to.eql(35));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/secciones/{{seccionId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"secciones",
+								"{{seccionId}}"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"periodoId\": {{periodoId}},\n  \"cursoId\": {{cursoId}},\n  \"docenteId\": {{docenteId}},\n  \"codigo\": \"{{codigoCurso}}-A\",\n  \"vacantes\": 35,\n  \"aula\": \"A-201\",\n  \"horarios\": [\n    {\n      \"diaSemana\": \"LUNES\",\n      \"horaInicio\": \"08:00\",\n      \"horaFin\": \"10:00\"\n    },\n    {\n      \"diaSemana\": \"MIERCOLES\",\n      \"horaInicio\": \"08:00\",\n      \"horaFin\": \"10:00\"\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Listar secciones del periodo",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Devuelve la sección creada\", () => pm.expect(pm.response.json()).to.have.lengthOf(1));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/secciones?periodoId={{periodoId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"secciones"
+							],
+							"query": [
+								{
+									"key": "periodoId",
+									"value": "{{periodoId}}"
+								}
+							]
+						},
+						"description": ""
 					}
 				}
 			]
