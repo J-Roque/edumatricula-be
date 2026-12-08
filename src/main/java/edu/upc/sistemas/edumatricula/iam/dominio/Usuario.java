@@ -8,8 +8,11 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.Locale;
@@ -20,9 +23,11 @@ import java.util.Locale;
  */
 @Entity
 @Table(name = "usuario")
-@Setter
 @Getter
+@Setter
 @Builder
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class Usuario {
 
 	@Id
@@ -40,15 +45,14 @@ public class Usuario {
 	private Rol rol;
 
 	@Column(nullable = false)
+	@Builder.Default
 	private boolean activo = true;
-
-	protected Usuario() {
-	}
 
 	public Usuario(String correo, String contrasenaCifrada, Rol rol) {
 		this.correo = normalizarCorreo(correo);
 		this.contrasenaCifrada = contrasenaCifrada;
 		this.rol = rol;
+		this.activo = true;
 	}
 
 	/**
@@ -58,6 +62,10 @@ public class Usuario {
 		return correo == null ? null : correo.trim().toLowerCase(Locale.ROOT);
 	}
 
+	public void setCorreo(String correo) {
+		this.correo = normalizarCorreo(correo);
+	}
+
 	public void desactivar() {
 		this.activo = false;
 	}
@@ -65,22 +73,5 @@ public class Usuario {
 	public boolean estaActivo() {
 		return activo;
 	}
-
-	public Long getId() {
-		return id;
-	}
-
-	public String getCorreo() {
-		return correo;
-	}
-
-	public String getContrasenaCifrada() {
-		return contrasenaCifrada;
-	}
-
-	public Rol getRol() {
-		return rol;
-	}
-
 
 }
