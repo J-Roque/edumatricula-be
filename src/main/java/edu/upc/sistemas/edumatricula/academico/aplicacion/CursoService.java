@@ -1,11 +1,11 @@
-package edu.upc.sistemas.edumatricula.iam.aplicacion;
+package edu.upc.sistemas.edumatricula.academico.aplicacion;
 
 import edu.upc.sistemas.edumatricula.excepcion.*;
-import edu.upc.sistemas.edumatricula.iam.dominio.Curso;
-import edu.upc.sistemas.edumatricula.iam.infraestructura.CursoRepository;
-import edu.upc.sistemas.edumatricula.iam.interfaces.rest.dto.CursoDTO;
-import edu.upc.sistemas.edumatricula.iam.interfaces.rest.dto.CursoRequest;
-import edu.upc.sistemas.edumatricula.iam.interfaces.rest.dto.CursoResponse;
+import edu.upc.sistemas.edumatricula.academico.dominio.Curso;
+import edu.upc.sistemas.edumatricula.academico.infraestructura.CursoRepository;
+import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.CursoDTO;
+import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.CursoRequest;
+import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.CursoResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

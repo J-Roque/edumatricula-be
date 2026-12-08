@@ -1,9 +1,9 @@
-package edu.upc.sistemas.edumatricula.api;
+package edu.upc.sistemas.edumatricula.academico.interfaces.rest;
 
-import edu.upc.sistemas.edumatricula.iam.aplicacion.CursoService;
-import edu.upc.sistemas.edumatricula.iam.interfaces.rest.dto.CursoRequest;
-import edu.upc.sistemas.edumatricula.iam.interfaces.rest.dto.CursoResponse;
-import edu.upc.sistemas.edumatricula.iam.interfaces.rest.dto.PrerrequisitoRequest;
+import edu.upc.sistemas.edumatricula.academico.aplicacion.CursoService;
+import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.CursoRequest;
+import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.CursoResponse;
+import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.PrerrequisitoRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

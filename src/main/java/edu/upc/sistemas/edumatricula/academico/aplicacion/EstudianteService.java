@@ -1,13 +1,13 @@
-package edu.upc.sistemas.edumatricula.iam.aplicacion;
+package edu.upc.sistemas.edumatricula.academico.aplicacion;
 import edu.upc.sistemas.edumatricula.excepcion.RecursoDuplicadoException;
 import edu.upc.sistemas.edumatricula.excepcion.RecursoNoEncontradoException;
-import edu.upc.sistemas.edumatricula.iam.dominio.Estudiante;
+import edu.upc.sistemas.edumatricula.academico.dominio.Estudiante;
 import edu.upc.sistemas.edumatricula.iam.dominio.Rol;
 import edu.upc.sistemas.edumatricula.iam.dominio.Usuario;
-import edu.upc.sistemas.edumatricula.iam.infraestructura.EstudianteRepository;
+import edu.upc.sistemas.edumatricula.academico.infraestructura.EstudianteRepository;
 import edu.upc.sistemas.edumatricula.iam.infraestructura.UsuarioRepository;
-import edu.upc.sistemas.edumatricula.iam.interfaces.rest.dto.EstudianteRequest;
-import edu.upc.sistemas.edumatricula.iam.interfaces.rest.dto.EstudianteResponse;
+import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.EstudianteRequest;
+import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.EstudianteResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -37,8 +37,8 @@ public class EstudianteService {
         if (estudianteRepository.existsByDni(req.dni())) {
             throw new RecursoDuplicadoException("Ya existe un estudiante registrado con el DNI " + req.dni());
         }
-        if (usuarioRepository.existsByCorreo(req.email())) {
-            throw new RecursoDuplicadoException("El correo " + req.email() + " ya se encuentra registrado");
+        if (usuarioRepository.existsByCorreo(req.correo())) {
+            throw new RecursoDuplicadoException("El correo " + req.correo() + " ya se encuentra registrado");
         }
 
         String rawPassword = (req.passwordInicial() != null && !req.passwordInicial().isBlank())
@@ -46,7 +46,7 @@ public class EstudianteService {
                 : "Est" + req.dni() + "!";
 
         Usuario usuario = Usuario.builder()
-                .correo(req.email().trim().toLowerCase())
+                .correo(req.correo().trim().toLowerCase())
                 .contrasenaCifrada(passwordEncoder.encode(rawPassword))
                 .rol(Rol.ESTUDIANTE)
                 .activo(true)
@@ -81,11 +81,11 @@ public class EstudianteService {
         estudiante.setDni(req.dni().trim());
         estudiante.setCarrera(req.carrera().trim());
 
-        if (!estudiante.getUsuario().getCorreo().equalsIgnoreCase(req.email())) {
-            if (usuarioRepository.existsByCorreo(req.email())) {
-                throw new RecursoDuplicadoException("El correo " + req.email() + " ya está en uso");
+        if (!estudiante.getUsuario().getCorreo().equalsIgnoreCase(req.correo())) {
+            if (usuarioRepository.existsByCorreo(req.correo())) {
+                throw new RecursoDuplicadoException("El correo " + req.correo() + " ya está en uso");
             }
-            estudiante.getUsuario().setCorreo(req.email().trim().toLowerCase());
+            estudiante.getUsuario().setCorreo(req.correo().trim().toLowerCase());
         }
 
         return toResponse(estudianteRepository.save(estudiante));

@@ -1,6 +1,6 @@
-package edu.upc.sistemas.edumatricula.iam.infraestructura;
+package edu.upc.sistemas.edumatricula.academico.infraestructura;
 
-import edu.upc.sistemas.edumatricula.iam.dominio.Estudiante;
+import edu.upc.sistemas.edumatricula.academico.dominio.Estudiante;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 

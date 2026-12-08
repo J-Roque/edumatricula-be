@@ -1,4 +1,5 @@
-package edu.upc.sistemas.edumatricula.iam.dominio;
+package edu.upc.sistemas.edumatricula.academico.dominio;
+import edu.upc.sistemas.edumatricula.iam.dominio.Usuario;
 import jakarta.persistence.*;
 import lombok.*;
 

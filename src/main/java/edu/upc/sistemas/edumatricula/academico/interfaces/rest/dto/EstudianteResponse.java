@@ -1,4 +1,4 @@
-package edu.upc.sistemas.edumatricula.iam.interfaces.rest.dto;
+package edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto;
 
 public record EstudianteResponse(
         Long id,
@@ -6,7 +6,7 @@ public record EstudianteResponse(
         String nombres,
         String apellidos,
         String dni,
-        String email,
+        String correo,
         String carrera,
         String telefono,
         String correo_per,

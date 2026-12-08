@@ -1,9 +1,9 @@
-package edu.upc.sistemas.edumatricula.api;
+package edu.upc.sistemas.edumatricula.academico.interfaces.rest;
 
-import edu.upc.sistemas.edumatricula.iam.aplicacion.EstudianteService;
-import edu.upc.sistemas.edumatricula.iam.interfaces.rest.dto.CambiarEstadoRequest;
-import edu.upc.sistemas.edumatricula.iam.interfaces.rest.dto.EstudianteRequest;
-import edu.upc.sistemas.edumatricula.iam.interfaces.rest.dto.EstudianteResponse;
+import edu.upc.sistemas.edumatricula.academico.aplicacion.EstudianteService;
+import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.CambiarEstadoRequest;
+import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.EstudianteRequest;
+import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.EstudianteResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

@@ -1,10 +1,12 @@
-package edu.upc.sistemas.edumatricula.iam.aplicacion;
+package edu.upc.sistemas.edumatricula.academico.aplicacion;
 import edu.upc.sistemas.edumatricula.excepcion.*;
-import edu.upc.sistemas.edumatricula.iam.dominio.*;
-import edu.upc.sistemas.edumatricula.iam.infraestructura.DocenteRepository;
+import edu.upc.sistemas.edumatricula.academico.dominio.Docente;
+import edu.upc.sistemas.edumatricula.iam.dominio.Rol;
+import edu.upc.sistemas.edumatricula.iam.dominio.Usuario;
+import edu.upc.sistemas.edumatricula.academico.infraestructura.DocenteRepository;
 import edu.upc.sistemas.edumatricula.iam.infraestructura.UsuarioRepository;
-import edu.upc.sistemas.edumatricula.iam.interfaces.rest.dto.DocenteRequest;
-import edu.upc.sistemas.edumatricula.iam.interfaces.rest.dto.DocenteResponse;
+import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.DocenteRequest;
+import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.DocenteResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -27,8 +29,8 @@ public class DocenteService {
 
     @Transactional
     public DocenteResponse registrar(DocenteRequest req) {
-        if (usuarioRepository.existsByCorreo(req.email().trim())) {
-            throw new RecursoDuplicadoException("El correo " + req.email() + " ya está registrado");
+        if (usuarioRepository.existsByCorreo(req.correo().trim())) {
+            throw new RecursoDuplicadoException("El correo " + req.correo() + " ya está registrado");
         }
 
         String rawPassword = (req.passwordInicial() != null && !req.passwordInicial().isBlank())
@@ -36,7 +38,7 @@ public class DocenteService {
                 : "Docente2026!";
 
         Usuario usuario = Usuario.builder()
-                .correo(req.email().trim().toLowerCase())
+                .correo(req.correo().trim().toLowerCase())
                 .contrasenaCifrada(passwordEncoder.encode(rawPassword))
                 .rol(Rol.DOCENTE)
                 .activo(true)
@@ -63,11 +65,11 @@ public class DocenteService {
         docente.setApellidos(req.apellidos().trim());
         docente.setEspecialidad(req.especialidad().trim());
 
-        if (!docente.getUsuario().getCorreo().equalsIgnoreCase(req.email())) {
-            if (usuarioRepository.existsByCorreo(req.email().trim())) {
-                throw new RecursoDuplicadoException("El correo " + req.email() + " ya pertenece a otro usuario");
+        if (!docente.getUsuario().getCorreo().equalsIgnoreCase(req.correo())) {
+            if (usuarioRepository.existsByCorreo(req.correo().trim())) {
+                throw new RecursoDuplicadoException("El correo " + req.correo() + " ya pertenece a otro usuario");
             }
-            docente.getUsuario().setCorreo(req.email().trim().toLowerCase());
+            docente.getUsuario().setCorreo(req.correo().trim().toLowerCase());
         }
 
         return toResponse(docenteRepository.save(docente));

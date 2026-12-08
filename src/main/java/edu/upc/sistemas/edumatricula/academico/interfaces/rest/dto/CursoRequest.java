@@ -1,4 +1,4 @@
-package edu.upc.sistemas.edumatricula.iam.interfaces.rest.dto;
+package edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;

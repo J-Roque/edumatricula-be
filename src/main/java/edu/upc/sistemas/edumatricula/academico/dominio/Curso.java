@@ -1,4 +1,4 @@
-package edu.upc.sistemas.edumatricula.iam.dominio;
+package edu.upc.sistemas.edumatricula.academico.dominio;
 
 import jakarta.persistence.*;
 import lombok.*;
@@ -31,7 +31,7 @@ public class Curso {
 
     @ManyToMany
     @JoinTable(
-            name = "curso_pre",
+            name = "curso_prerrequisito",
             joinColumns = @JoinColumn(name = "curso_id"),
             inverseJoinColumns = @JoinColumn(name = "prerrequisito_id")
     )
