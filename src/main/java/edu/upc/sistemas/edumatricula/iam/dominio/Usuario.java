@@ -8,6 +8,10 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.util.Locale;
 
 /**
@@ -16,6 +20,9 @@ import java.util.Locale;
  */
 @Entity
 @Table(name = "usuario")
+@Setter
+@Getter
+@Builder
 public class Usuario {
 
 	@Id
@@ -74,5 +81,6 @@ public class Usuario {
 	public Rol getRol() {
 		return rol;
 	}
+
 
 }
