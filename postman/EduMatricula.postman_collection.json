@@ -1,7 +1,7 @@
 {
 	"info": {
 		"name": "EduMatrícula API",
-		"description": "Pruebas de la API de EduMatrícula.\n\n1. Importar también el entorno **EduMatrícula Local** y seleccionarlo.\n2. Ejecutar primero la carpeta **1. Inicio de sesión**: guarda los tokens de cada rol.\n3. Luego ejecutar **2. Permisos por rol** y **3. Periodos y secciones**.\n\nUsuarios de prueba: ver `postman/datos-prueba.sql`.",
+		"description": "Pruebas de la API de EduMatrícula.\n\n1. Importar también el entorno **EduMatrícula Local** y seleccionarlo.\n2. Ejecutar primero la carpeta **1. Inicio de sesión**: guarda los tokens de cada rol.\n3. Luego ejecutar **2. Permisos por rol**, **3. Periodos y secciones** y **4. Matrícula**.\n\nUsuarios de prueba: ver `postman/datos-prueba.sql`.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"variable": [
@@ -43,6 +43,98 @@
 		},
 		{
 			"key": "seccionId",
+			"value": ""
+		},
+		{
+			"key": "inicioVigente",
+			"value": ""
+		},
+		{
+			"key": "finVigente",
+			"value": ""
+		},
+		{
+			"key": "retiroVigente",
+			"value": ""
+		},
+		{
+			"key": "inicioFuturo",
+			"value": ""
+		},
+		{
+			"key": "finFuturo",
+			"value": ""
+		},
+		{
+			"key": "retiroFuturo",
+			"value": ""
+		},
+		{
+			"key": "periodoVigenteId",
+			"value": ""
+		},
+		{
+			"key": "periodoFuturoId",
+			"value": ""
+		},
+		{
+			"key": "cursoAId",
+			"value": ""
+		},
+		{
+			"key": "cursoBId",
+			"value": ""
+		},
+		{
+			"key": "cursoCId",
+			"value": ""
+		},
+		{
+			"key": "cursoDId",
+			"value": ""
+		},
+		{
+			"key": "cursoEId",
+			"value": ""
+		},
+		{
+			"key": "docente1Id",
+			"value": ""
+		},
+		{
+			"key": "docente2Id",
+			"value": ""
+		},
+		{
+			"key": "seccionAId",
+			"value": ""
+		},
+		{
+			"key": "seccionBId",
+			"value": ""
+		},
+		{
+			"key": "seccionCId",
+			"value": ""
+		},
+		{
+			"key": "seccionDId",
+			"value": ""
+		},
+		{
+			"key": "seccionEId",
+			"value": ""
+		},
+		{
+			"key": "seccionFuturaId",
+			"value": ""
+		},
+		{
+			"key": "tokenAlumno1",
+			"value": ""
+		},
+		{
+			"key": "tokenAlumno2",
 			"value": ""
 		}
 	],
@@ -1079,6 +1171,1489 @@
 							]
 						},
 						"description": ""
+					}
+				}
+			]
+		},
+		{
+			"name": "4. Matrícula (HU05)",
+			"description": "Ejecutar después de **1. Inicio de sesión** (los pasos de preparación usan el token de secretaría). Crea su propio periodo, cursos, secciones y estudiantes en cada ejecución.",
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{tokenSecretaria}}",
+						"type": "string"
+					}
+				]
+			},
+			"item": [
+				{
+					"name": "Preparar - periodo en matrícula",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const sufijo = Date.now().toString().slice(-6);",
+									"pm.collectionVariables.set(\"sufijo\", sufijo);",
+									"const dia = (d) => new Date(Date.now() + d * 86400000).toISOString().slice(0, 10);",
+									"pm.collectionVariables.set(\"inicioVigente\", dia(-2));",
+									"pm.collectionVariables.set(\"finVigente\", dia(10));",
+									"pm.collectionVariables.set(\"retiroVigente\", dia(20));",
+									"pm.collectionVariables.set(\"inicioFuturo\", dia(30));",
+									"pm.collectionVariables.set(\"finFuturo\", dia(40));",
+									"pm.collectionVariables.set(\"retiroFuturo\", dia(50));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"periodoVigenteId\", pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/periodos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"periodos"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"codigo\": \"MV{{sufijo}}\",\n  \"inicioMatricula\": \"{{inicioVigente}}\",\n  \"finMatricula\": \"{{finVigente}}\",\n  \"finRetiro\": \"{{retiroVigente}}\",\n  \"maxCreditos\": 8\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Preparar - periodo futuro",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"periodoFuturoId\", pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/periodos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"periodos"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"codigo\": \"MF{{sufijo}}\",\n  \"inicioMatricula\": \"{{inicioFuturo}}\",\n  \"finMatricula\": \"{{finFuturo}}\",\n  \"finRetiro\": \"{{retiroFuturo}}\",\n  \"maxCreditos\": 8\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Preparar - curso A",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"cursoAId\", pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/cursos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"cursos"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"codigo\": \"MA{{sufijo}}\",\n  \"nombre\": \"Curso A\",\n  \"creditos\": 4\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Preparar - curso B",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"cursoBId\", pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/cursos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"cursos"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"codigo\": \"MB{{sufijo}}\",\n  \"nombre\": \"Curso B\",\n  \"creditos\": 4\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Preparar - curso C",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"cursoCId\", pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/cursos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"cursos"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"codigo\": \"MC{{sufijo}}\",\n  \"nombre\": \"Curso C\",\n  \"creditos\": 3\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Preparar - curso D",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"cursoDId\", pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/cursos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"cursos"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"codigo\": \"MD{{sufijo}}\",\n  \"nombre\": \"Curso D\",\n  \"creditos\": 3\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Preparar - curso E",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"cursoEId\", pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/cursos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"cursos"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"codigo\": \"ME{{sufijo}}\",\n  \"nombre\": \"Curso E\",\n  \"creditos\": 2\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Preparar - D tiene como prerrequisito a A",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/cursos/{{cursoDId}}/prerrequisitos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"cursos",
+								"{{cursoDId}}",
+								"prerrequisitos"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"prerrequisitoId\": {{cursoAId}}\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Preparar - docente 1",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"docente1Id\", pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/docentes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"docentes"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombres\": \"Docente\",\n  \"apellidos\": \"Prueba 1\",\n  \"especialidad\": \"Cocina\",\n  \"correo\": \"docente1m{{sufijo}}@edumatricula.local\",\n  \"telefono\": \"999888777\",\n  \"correo_per\": \"docente1m{{sufijo}}@gmail.com\",\n  \"passwordInicial\": \"Docente2026!\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Preparar - docente 2",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"docente2Id\", pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/docentes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"docentes"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombres\": \"Docente\",\n  \"apellidos\": \"Prueba 2\",\n  \"especialidad\": \"Cocina\",\n  \"correo\": \"docente2m{{sufijo}}@edumatricula.local\",\n  \"telefono\": \"999888777\",\n  \"correo_per\": \"docente2m{{sufijo}}@gmail.com\",\n  \"passwordInicial\": \"Docente2026!\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Preparar - sección A (lunes 8 a 10)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"seccionAId\", pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/secciones",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"secciones"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"periodoId\": {{periodoVigenteId}},\n  \"cursoId\": {{cursoAId}},\n  \"docenteId\": {{docente1Id}},\n  \"codigo\": \"MA{{sufijo}}\",\n  \"vacantes\": 30,\n  \"aula\": \"A-101\",\n  \"horarios\": [\n    {\n      \"diaSemana\": \"LUNES\",\n      \"horaInicio\": \"08:00\",\n      \"horaFin\": \"10:00\"\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Preparar - sección B (lunes 9 a 11)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"seccionBId\", pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/secciones",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"secciones"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"periodoId\": {{periodoVigenteId}},\n  \"cursoId\": {{cursoBId}},\n  \"docenteId\": {{docente2Id}},\n  \"codigo\": \"MB{{sufijo}}\",\n  \"vacantes\": 30,\n  \"aula\": \"A-101\",\n  \"horarios\": [\n    {\n      \"diaSemana\": \"LUNES\",\n      \"horaInicio\": \"09:00\",\n      \"horaFin\": \"11:00\"\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Preparar - sección C (martes)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"seccionCId\", pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/secciones",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"secciones"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"periodoId\": {{periodoVigenteId}},\n  \"cursoId\": {{cursoCId}},\n  \"docenteId\": {{docente1Id}},\n  \"codigo\": \"MC{{sufijo}}\",\n  \"vacantes\": 30,\n  \"aula\": \"A-101\",\n  \"horarios\": [\n    {\n      \"diaSemana\": \"MARTES\",\n      \"horaInicio\": \"08:00\",\n      \"horaFin\": \"10:00\"\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Preparar - sección D (miércoles)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"seccionDId\", pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/secciones",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"secciones"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"periodoId\": {{periodoVigenteId}},\n  \"cursoId\": {{cursoDId}},\n  \"docenteId\": {{docente1Id}},\n  \"codigo\": \"MD{{sufijo}}\",\n  \"vacantes\": 30,\n  \"aula\": \"A-101\",\n  \"horarios\": [\n    {\n      \"diaSemana\": \"MIERCOLES\",\n      \"horaInicio\": \"08:00\",\n      \"horaFin\": \"10:00\"\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Preparar - sección E con 1 vacante (jueves)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"seccionEId\", pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/secciones",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"secciones"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"periodoId\": {{periodoVigenteId}},\n  \"cursoId\": {{cursoEId}},\n  \"docenteId\": {{docente2Id}},\n  \"codigo\": \"ME{{sufijo}}\",\n  \"vacantes\": 1,\n  \"aula\": \"A-101\",\n  \"horarios\": [\n    {\n      \"diaSemana\": \"JUEVES\",\n      \"horaInicio\": \"08:00\",\n      \"horaFin\": \"10:00\"\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Preparar - sección del periodo futuro",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"seccionFuturaId\", pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/secciones",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"secciones"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"periodoId\": {{periodoFuturoId}},\n  \"cursoId\": {{cursoAId}},\n  \"docenteId\": {{docente2Id}},\n  \"codigo\": \"MF{{sufijo}}\",\n  \"vacantes\": 30,\n  \"aula\": \"A-101\",\n  \"horarios\": [\n    {\n      \"diaSemana\": \"LUNES\",\n      \"horaInicio\": \"08:00\",\n      \"horaFin\": \"10:00\"\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Preparar - estudiante 1",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/estudiantes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"estudiantes"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombres\": \"Alumno\",\n  \"apellidos\": \"Prueba 1\",\n  \"dni\": \"{{sufijo}}10\",\n  \"correo\": \"alumno1m{{sufijo}}@edumatricula.local\",\n  \"carrera\": \"Gastronomía\",\n  \"telefono\": \"999888777\",\n  \"correo_per\": \"alumno1m{{sufijo}}@gmail.com\",\n  \"passwordInicial\": \"Alumno2026!\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Preparar - login estudiante 1",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"pm.collectionVariables.set(\"tokenAlumno1\", pm.response.json().token);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"correo\": \"alumno1m{{sufijo}}@edumatricula.local\",\n  \"contrasena\": \"Alumno2026!\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Preparar - estudiante 2",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/estudiantes",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"estudiantes"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombres\": \"Alumno\",\n  \"apellidos\": \"Prueba 2\",\n  \"dni\": \"{{sufijo}}20\",\n  \"correo\": \"alumno2m{{sufijo}}@edumatricula.local\",\n  \"carrera\": \"Gastronomía\",\n  \"telefono\": \"999888777\",\n  \"correo_per\": \"alumno2m{{sufijo}}@gmail.com\",\n  \"passwordInicial\": \"Alumno2026!\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Preparar - login estudiante 2",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"pm.collectionVariables.set(\"tokenAlumno2\", pm.response.json().token);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"correo\": \"alumno2m{{sufijo}}@edumatricula.local\",\n  \"contrasena\": \"Alumno2026!\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Oferta del periodo",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Lista las 5 secciones\", () => pm.expect(pm.response.json()).to.have.lengthOf(5));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/periodos/{{periodoVigenteId}}/oferta",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"periodos",
+								"{{periodoVigenteId}}",
+								"oferta"
+							]
+						},
+						"description": "El estudiante ve las secciones con vacantes y cupos disponibles.",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAlumno1}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "EP07 - Matrícula que cumple todas las reglas",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+									"pm.test(\"Queda ACTIVA\", () => pm.expect(pm.response.json()[0].estado).to.eql(\"ACTIVA\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/matriculas",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"matriculas"
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAlumno1}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"seccionIds\": [\n    {{seccionAId}}\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "EP07 - La sección tiene un cupo disponible menos",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"const a = pm.response.json().find(s => s.seccionId == pm.collectionVariables.get(\"seccionAId\"));",
+									"pm.test(\"29 de 30 disponibles\", () => pm.expect(a.disponibles).to.eql(29));",
+									"pm.test(\"Figura como matriculado\", () => pm.expect(a.matriculado).to.be.true);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/periodos/{{periodoVigenteId}}/oferta",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"periodos",
+								"{{periodoVigenteId}}",
+								"oferta"
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAlumno1}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "EP10 - Cruce con un curso ya elegido",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 422\", () => pm.response.to.have.status(422));",
+									"pm.test(\"Mensaje correcto\", () => pm.expect(pm.response.json().detail).to.include(\"se cruza con Curso A\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/matriculas",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"matriculas"
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAlumno1}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"seccionIds\": [\n    {{seccionBId}}\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "EP09 - Prerrequisito no aprobado",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 422\", () => pm.response.to.have.status(422));",
+									"pm.test(\"Mensaje correcto\", () => pm.expect(pm.response.json().detail).to.include(\"le falta aprobar Curso A\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/matriculas",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"matriculas"
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAlumno1}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"seccionIds\": [\n    {{seccionDId}}\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "EP12 - Matrícula fuera de fechas",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 422\", () => pm.response.to.have.status(422));",
+									"pm.test(\"Mensaje correcto\", () => pm.expect(pm.response.json().detail).to.include(\"La matrícula del periodo\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/matriculas",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"matriculas"
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAlumno1}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"seccionIds\": [\n    {{seccionFuturaId}}\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "EP08 - Toma el último cupo",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/matriculas",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"matriculas"
+							]
+						},
+						"description": "El estudiante 1 toma la única vacante de E.",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAlumno1}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"seccionIds\": [\n    {{seccionEId}}\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "EP08 - Sección sin cupos",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 422\", () => pm.response.to.have.status(422));",
+									"pm.test(\"Mensaje correcto\", () => pm.expect(pm.response.json().detail).to.include(\"Sección sin vacantes\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/matriculas",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"matriculas"
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAlumno2}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"seccionIds\": [\n    {{seccionEId}}\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "EP11 - Créditos por encima del límite",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 422\", () => pm.response.to.have.status(422));",
+									"pm.test(\"Mensaje correcto\", () => pm.expect(pm.response.json().detail).to.include(\"límite del periodo es 8\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/matriculas",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"matriculas"
+							]
+						},
+						"description": "Ya lleva 6 créditos (A y E); con C serían 9 y el límite es 8.",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAlumno1}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"seccionIds\": [\n    {{seccionCId}}\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Misma sección otra vez",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 409\", () => pm.response.to.have.status(409));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/matriculas",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"matriculas"
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAlumno1}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"seccionIds\": [\n    {{seccionAId}}\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Secretaría no puede matricularse",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 403\", () => pm.response.to.have.status(403));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/matriculas",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"matriculas"
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenSecretaria}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"seccionIds\": [\n    {{seccionAId}}\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
 					}
 				}
 			]
