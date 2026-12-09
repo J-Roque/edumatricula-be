@@ -4,6 +4,8 @@ import edu.upc.sistemas.edumatricula.academico.aplicacion.EstudianteService;
 import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.CambiarEstadoRequest;
 import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.EstudianteRequest;
 import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.EstudianteResponse;
+import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.HorarioEstudianteResponse;
+import edu.upc.sistemas.edumatricula.evaluacion.interfaces.rest.dto.EstudianteNotasResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -53,5 +55,16 @@ public class EstudianteController {
             @PathVariable Long id,
             @Valid @RequestBody CambiarEstadoRequest request) {
         return ResponseEntity.ok(estudianteService.cambiarEstado(id, request.activo()));
+    }
+
+    @GetMapping("/me/horario")
+    @Operation(summary = "Estudiante visualiza su horario")
+    public ResponseEntity<HorarioEstudianteResponse> obtenerMiHorario(Authentication authentication) {
+        return ResponseEntity.ok(estudianteService.obtenerMiHorario(authentication.getName()));
+    }
+    @GetMapping("/me/notas")
+    @Operation(summary = "Estudiante Visualiza sus notas")
+    public ResponseEntity<EstudianteNotasResponse> obtenerMisNotas(Authentication authentication) {
+        return ResponseEntity.ok(estudianteService.obtenerMisNotas(authentication.getName()));
     }
 }

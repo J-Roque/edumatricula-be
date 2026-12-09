@@ -33,10 +33,4 @@ public class Estudiante {
 
     @Column(nullable = false)
     private String carrera;
-
-    @Column(nullable = false)
-    private String telefono;
-
-    @Column(nullable = false)
-    private String correo_per;
 }

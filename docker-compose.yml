@@ -1,3 +1,6 @@
+# Solo la base de datos (desarrollo):  docker compose up -d
+# Sistema completo (API, frontend y base de datos):  docker compose --profile completo up -d --build
+# El frontend se construye desde ../edumatricula-fe; si está en otra carpeta, definir FRONT_DIR en el .env.
 services:
   postgres:
     image: postgres:18
@@ -10,6 +13,36 @@ services:
       - "5432:5432"
     volumes:
       - edumatricula-datos:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d edumatricula"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    profiles: ["completo"]
+    build: .
+    container_name: edumatricula-api
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/edumatricula
+      DB_USERNAME: ${DB_USERNAME:-edumatricula}
+      DB_PASSWORD: ${DB_PASSWORD:-edumatricula}
+      JWT_SECRETO: ${JWT_SECRETO:-clave-de-desarrollo-edumatricula-cambiar-en-produccion}
+      CORS_ORIGENES: http://localhost:${PUERTO_WEB:-8081}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    profiles: ["completo"]
+    build: ${FRONT_DIR:-../edumatricula-fe}
+    container_name: edumatricula-web
+    ports:
+      - "${PUERTO_WEB:-8081}:80"
+    depends_on:
+      - api
+    restart: unless-stopped
 
 volumes:
   edumatricula-datos:

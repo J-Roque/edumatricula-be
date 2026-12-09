@@ -20,6 +20,9 @@ public interface SeccionRepository extends JpaRepository<Seccion, Long> {
 
     List<Seccion> findByDocenteIdAndPeriodoId(Long docenteId, Long periodoId);
 
+    @EntityGraph(attributePaths = {"curso", "periodo", "docente"})
+    List<Seccion> findByDocenteUsuarioCorreoIgnoreCaseOrderByIdAsc(String correo);
+
     boolean existsByPeriodoIdAndCodigoIgnoreCase(Long periodoId, String codigo);
 
     boolean existsByPeriodoIdAndCodigoIgnoreCaseAndIdNot(Long periodoId, String codigo, Long id);

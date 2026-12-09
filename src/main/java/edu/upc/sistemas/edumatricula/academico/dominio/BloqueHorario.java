@@ -30,7 +30,6 @@ public class BloqueHorario {
 
     @Column(name = "hora_fin", nullable = false)
     private LocalTime horaFin;
-
     public boolean seCruzaCon(BloqueHorario otro) {
         return diaSemana == otro.diaSemana
                 && horaInicio.isBefore(otro.horaFin)

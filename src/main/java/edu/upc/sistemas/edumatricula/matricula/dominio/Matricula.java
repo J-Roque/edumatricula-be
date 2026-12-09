@@ -34,4 +34,17 @@ public class Matricula {
     @Column(nullable = false, length = 20)
     @Builder.Default
     private EstadoMatricula estado = EstadoMatricula.ACTIVA;
+
+    public boolean estaActiva() {
+        return estado == EstadoMatricula.ACTIVA;
+    }
+
+    public void retirar() {
+        this.estado = EstadoMatricula.RETIRADA;
+    }
+
+    public void reactivar(LocalDateTime fecha) {
+        this.estado = EstadoMatricula.ACTIVA;
+        this.fecha = fecha;
+    }
 }

@@ -38,4 +38,10 @@ public class MatriculaController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(matriculaService.matricular(sesion.getName(), request.seccionIds()));
     }
+
+    @PatchMapping("/matriculas/{id}/retiro")
+    @Operation(summary = "Retirarse de una sección dentro del plazo de retiro del periodo")
+    public ResponseEntity<MatriculaResponse> retirar(@PathVariable Long id, Authentication sesion) {
+        return ResponseEntity.ok(matriculaService.retirar(sesion.getName(), id));
+    }
 }

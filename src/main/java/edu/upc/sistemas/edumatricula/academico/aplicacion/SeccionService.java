@@ -35,6 +35,13 @@ public class SeccionService {
         return secciones.stream().map(this::toResponse).toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<SeccionResponse> listarDelDocente(String correo) {
+        return seccionRepository.findByDocenteUsuarioCorreoIgnoreCaseOrderByIdAsc(correo).stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
     @Transactional
     public SeccionResponse registrar(SeccionRequest req) {
         String codigo = req.codigo().trim().toUpperCase();

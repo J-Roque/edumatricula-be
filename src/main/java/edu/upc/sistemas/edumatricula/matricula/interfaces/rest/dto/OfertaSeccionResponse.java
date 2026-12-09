@@ -17,5 +17,6 @@ public record OfertaSeccionResponse(
         Integer disponibles,
         List<String> prerrequisitos,
         List<BloqueHorarioDTO> horarios,
-        boolean matriculado
+        boolean matriculado,
+        Long matriculaId
 ) {}

@@ -13,6 +13,7 @@ import edu.upc.sistemas.edumatricula.academico.infraestructura.EstudianteReposit
 import edu.upc.sistemas.edumatricula.academico.infraestructura.PeriodoAcademicoRepository;
 import edu.upc.sistemas.edumatricula.academico.infraestructura.SeccionRepository;
 import edu.upc.sistemas.edumatricula.excepcion.RecursoDuplicadoException;
+import edu.upc.sistemas.edumatricula.excepcion.RecursoNoEncontradoException;
 import edu.upc.sistemas.edumatricula.excepcion.ReglaNegocioException;
 import edu.upc.sistemas.edumatricula.iam.dominio.Rol;
 import edu.upc.sistemas.edumatricula.iam.dominio.Usuario;
@@ -225,7 +226,8 @@ class MatriculaServiceTest {
 	@Test
 	void debeRechazarUnaSeccionDondeYaTieneMatricula() {
 		seccion(10L, curso(1L, "GA101", 4), 30, DiaSemana.LUNES, "08:00", "10:00");
-		when(matriculaRepository.existsByEstudianteIdAndSeccionId(7L, 10L)).thenReturn(true);
+		when(matriculaRepository.findByEstudianteIdAndSeccionId(7L, 10L))
+				.thenReturn(Optional.of(Matricula.builder().id(50L).estudiante(estudiante).build()));
 
 		assertThatThrownBy(() -> matriculaService.matricular(CORREO, List.of(10L)))
 				.isInstanceOf(RecursoDuplicadoException.class);
@@ -245,5 +247,86 @@ class MatriculaServiceTest {
 
 		assertThat(oferta).extracting(OfertaSeccionResponse::disponibles).containsExactly(0, 30);
 		assertThat(oferta).extracting(OfertaSeccionResponse::matriculado).containsExactly(true, false);
+	}
+
+	private Matricula matriculaActiva(long id) {
+		Matricula matricula = Matricula.builder().id(id).estudiante(estudiante)
+				.seccion(seccion(10L, curso(1L, "GA101", 4), 30, DiaSemana.LUNES, "08:00", "10:00")).build();
+		lenient().when(matriculaRepository.findByIdAndEstudianteId(id, 7L)).thenReturn(Optional.of(matricula));
+		return matricula;
+	}
+
+	@Test
+	void ep14RetiroDentroDelPlazoDejaLaMatriculaRetirada() {
+		Matricula matricula = matriculaActiva(50L);
+
+		MatriculaResponse respuesta = matriculaService.retirar(CORREO, 50L);
+
+		assertThat(respuesta.estado()).isEqualTo(EstadoMatricula.RETIRADA);
+		assertThat(matricula.getEstado()).isEqualTo(EstadoMatricula.RETIRADA);
+		verify(matriculaRepository).save(matricula);
+	}
+
+	@Test
+	void ep14RetiroElUltimoDiaDelPlazoSeAcepta() {
+		periodo.setFinRetiro(HOY);
+		matriculaActiva(50L);
+
+		assertThat(matriculaService.retirar(CORREO, 50L).estado()).isEqualTo(EstadoMatricula.RETIRADA);
+	}
+
+	@Test
+	void ep14RetiroConElPlazoVencidoSeRechaza() {
+		periodo.setFinRetiro(HOY.minusDays(1));
+		Matricula matricula = matriculaActiva(50L);
+
+		assertThatThrownBy(() -> matriculaService.retirar(CORREO, 50L))
+				.isInstanceOf(ReglaNegocioException.class)
+				.hasMessageContaining("venció el 04/03/2027");
+		assertThat(matricula.getEstado()).isEqualTo(EstadoMatricula.ACTIVA);
+		verify(matriculaRepository, never()).save(any());
+	}
+
+	@Test
+	void noPuedeRetirarseDeUnaMatriculaQueNoEsSuya() {
+		when(matriculaRepository.findByIdAndEstudianteId(99L, 7L)).thenReturn(Optional.empty());
+
+		assertThatThrownBy(() -> matriculaService.retirar(CORREO, 99L))
+				.isInstanceOf(RecursoNoEncontradoException.class);
+	}
+
+	@Test
+	void noPuedeRetirarseDosVeces() {
+		matriculaActiva(50L).retirar();
+
+		assertThatThrownBy(() -> matriculaService.retirar(CORREO, 50L))
+				.isInstanceOf(ReglaNegocioException.class)
+				.hasMessageContaining("Ya se retiró");
+	}
+
+	@Test
+	void siVuelveAMatricularseEnLaSeccionDeLaQueSeRetiroSeReactivaLaMatricula() {
+		Matricula retirada = matriculaActiva(50L);
+		retirada.retirar();
+		when(matriculaRepository.findByEstudianteIdAndSeccionId(7L, 10L)).thenReturn(Optional.of(retirada));
+
+		List<MatriculaResponse> respuesta = matriculaService.matricular(CORREO, List.of(10L));
+
+		assertThat(respuesta).extracting(MatriculaResponse::id).containsExactly(50L);
+		assertThat(retirada.getEstado()).isEqualTo(EstadoMatricula.ACTIVA);
+	}
+
+	@Test
+	void laOfertaIncluyeElIdDeLaMatriculaParaPoderRetirarse() {
+		Seccion propia = seccion(10L, curso(1L, "GA101", 4), 30, DiaSemana.LUNES, "08:00", "10:00");
+		Seccion otra = seccion(20L, curso(2L, "GA102", 3), 30, DiaSemana.MARTES, "08:00", "10:00");
+		when(periodoRepository.existsById(1L)).thenReturn(true);
+		when(matriculaRepository.findByEstudianteIdAndSeccionPeriodoIdAndEstado(7L, 1L, EstadoMatricula.ACTIVA))
+				.thenReturn(List.of(Matricula.builder().id(50L).estudiante(estudiante).seccion(propia).build()));
+		when(seccionRepository.findByPeriodoIdOrderByIdAsc(1L)).thenReturn(List.of(propia, otra));
+
+		List<OfertaSeccionResponse> oferta = matriculaService.oferta(1L, CORREO);
+
+		assertThat(oferta).extracting(OfertaSeccionResponse::matriculaId).containsExactly(50L, null);
 	}
 }
