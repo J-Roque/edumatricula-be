@@ -22,7 +22,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -47,21 +46,20 @@ public class MatriculaService {
         Map<Long, Long> ocupadas = new HashMap<>();
         matriculaRepository.contarPorSeccion(periodoId, EstadoMatricula.ACTIVA)
                 .forEach(fila -> ocupadas.put((Long) fila[0], (Long) fila[1]));
-        Set<Long> propias = matriculaRepository
+        Map<Long, Matricula> propias = new HashMap<>();
+        matriculaRepository
                 .findByEstudianteIdAndSeccionPeriodoIdAndEstado(estudiante.getId(), periodoId, EstadoMatricula.ACTIVA)
-                .stream().map(m -> m.getSeccion().getId()).collect(Collectors.toSet());
+                .forEach(m -> propias.put(m.getSeccion().getId(), m));
 
         return seccionRepository.findByPeriodoIdOrderByIdAsc(periodoId).stream()
-                .map(s -> toOferta(s, ocupadas.getOrDefault(s.getId(), 0L), propias.contains(s.getId())))
+                .map(s -> toOferta(s, ocupadas.getOrDefault(s.getId(), 0L), propias.get(s.getId())))
                 .toList();
     }
 
     @Transactional
     public List<MatriculaResponse> matricular(String correo, List<Long> seccionIds) {
         Estudiante estudiante = buscarEstudiante(correo);
-        if (!estudiante.getUsuario().estaActivo()) {
-            throw new ReglaNegocioException("Su cuenta está desactivada. Comuníquese con Secretaría Académica");
-        }
+        validarCuentaActiva(estudiante);
 
         List<Seccion> elegidas = seccionIds.stream().distinct()
                 .map(id -> seccionRepository.findConBloqueoById(id)
@@ -88,9 +86,48 @@ public class MatriculaService {
 
         LocalDateTime ahora = LocalDateTime.now(reloj);
         return aceptadas.stream()
-                .map(s -> matriculaRepository.save(Matricula.builder().estudiante(estudiante).seccion(s).fecha(ahora).build()))
+                .map(s -> matriculaRepository.save(nuevaOReactivada(estudiante, s, ahora)))
                 .map(this::toResponse)
                 .toList();
+    }
+
+    @Transactional
+    public MatriculaResponse retirar(String correo, Long matriculaId) {
+        Estudiante estudiante = buscarEstudiante(correo);
+        validarCuentaActiva(estudiante);
+        Matricula matricula = matriculaRepository.findByIdAndEstudianteId(matriculaId, estudiante.getId())
+                .orElseThrow(() -> new RecursoNoEncontradoException("No tiene una matrícula con id: " + matriculaId));
+
+        Seccion seccion = matricula.getSeccion();
+        if (!matricula.estaActiva()) {
+            throw new ReglaNegocioException("Ya se retiró de la sección " + seccion.getCodigo());
+        }
+        PeriodoAcademico periodo = seccion.getPeriodo();
+        if (periodo.getEstado() != EstadoPeriodo.ABIERTO) {
+            throw new ReglaNegocioException("El periodo " + periodo.getCodigo() + " está cerrado");
+        }
+        if (LocalDate.now(reloj).isAfter(periodo.getFinRetiro())) {
+            throw new ReglaNegocioException("El plazo de retiro del periodo " + periodo.getCodigo()
+                    + " venció el " + periodo.getFinRetiro().format(FORMATO_FECHA));
+        }
+
+        matricula.retirar();
+        return toResponse(matriculaRepository.save(matricula));
+    }
+
+    private Matricula nuevaOReactivada(Estudiante estudiante, Seccion seccion, LocalDateTime ahora) {
+        return matriculaRepository.findByEstudianteIdAndSeccionId(estudiante.getId(), seccion.getId())
+                .map(anterior -> {
+                    anterior.reactivar(ahora);
+                    return anterior;
+                })
+                .orElseGet(() -> Matricula.builder().estudiante(estudiante).seccion(seccion).fecha(ahora).build());
+    }
+
+    private void validarCuentaActiva(Estudiante estudiante) {
+        if (!estudiante.getUsuario().estaActivo()) {
+            throw new ReglaNegocioException("Su cuenta está desactivada. Comuníquese con Secretaría Académica");
+        }
     }
 
     private void validarFechas(PeriodoAcademico periodo) {
@@ -106,7 +143,8 @@ public class MatriculaService {
 
     private void validarSeccion(Estudiante estudiante, Seccion seccion, List<Seccion> yaMatriculadas,
                                 List<Seccion> aceptadas, Set<Long> aprobados) {
-        if (matriculaRepository.existsByEstudianteIdAndSeccionId(estudiante.getId(), seccion.getId())) {
+        if (matriculaRepository.findByEstudianteIdAndSeccionId(estudiante.getId(), seccion.getId())
+                .filter(Matricula::estaActiva).isPresent()) {
             throw new RecursoDuplicadoException("Ya tiene una matrícula en la sección " + seccion.getCodigo());
         }
 
@@ -155,7 +193,7 @@ public class MatriculaService {
                 .orElseThrow(() -> new RecursoNoEncontradoException("No hay un estudiante registrado con el correo " + correo));
     }
 
-    private OfertaSeccionResponse toOferta(Seccion s, long ocupadas, boolean matriculado) {
+    private OfertaSeccionResponse toOferta(Seccion s, long ocupadas, Matricula propia) {
         Curso curso = s.getCurso();
         return new OfertaSeccionResponse(
                 s.getId(),
@@ -172,7 +210,8 @@ public class MatriculaService {
                 s.getHorarios().stream()
                         .map(b -> new BloqueHorarioDTO(b.getDiaSemana(), b.getHoraInicio(), b.getHoraFin()))
                         .toList(),
-                matriculado
+                propia != null,
+                propia != null ? propia.getId() : null
         );
     }
 

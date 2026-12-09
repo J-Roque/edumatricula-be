@@ -23,7 +23,7 @@ Proyecto del curso IS303 Open Source Software (UPC, ciclo 2026-25).
 ## Requisitos
 
 - JDK 25 (por ejemplo, Eclipse Temurin 25). En IntelliJ, elegir ese SDK en *Project Structure*
-- Docker Desktop (para la base de datos)
+- Docker Desktop (para la base de datos y el despliegue)
 - Git
 
 No hace falta instalar Maven: el proyecto trae el Maven Wrapper (`mvnw`).
@@ -60,6 +60,18 @@ Otros comandos:
 | `docker compose down` | Detiene PostgreSQL (los datos se conservan) |
 
 La documentación de la API queda en `http://localhost:8080/swagger-ui.html`.
+
+### Sistema completo con Docker
+
+Levanta la base de datos, la API y el frontend en contenedores. Necesita el repositorio del frontend clonado al lado, en `../edumatricula-fe` (si está en otra carpeta, definir `FRONT_DIR` en el `.env`):
+
+```bash
+docker compose --profile completo up -d --build
+```
+
+El sistema queda en `http://localhost:8081` y Swagger en `http://localhost:8081/swagger-ui.html`. El frontend llama a la API por `/api` y nginx la redirige al contenedor de la API, así que no se usa el puerto 8080. Para usar otro puerto, definir `PUERTO_WEB` en el `.env`.
+
+`docker compose --profile completo down` detiene todo (los datos se conservan).
 
 ### Base de datos
 
