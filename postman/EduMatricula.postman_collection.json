@@ -2088,6 +2088,50 @@
 					}
 				},
 				{
+					"name": "Periodo con matrícula abierta (vigente)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200 con el periodo abierto\", () => {",
+									"    pm.response.to.have.status(200);",
+									"    pm.expect(pm.response.json().id).to.be.a(\"number\");",
+									"    pm.expect(pm.response.json().estado).to.eql(\"ABIERTO\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/periodos/vigente",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"periodos",
+								"vigente"
+							]
+						},
+						"description": "El front lo llama primero para obtener el id del periodo y luego pedir la oferta.",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAlumno1}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
 					"name": "Oferta del periodo",
 					"event": [
 						{

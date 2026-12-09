@@ -13,8 +13,12 @@ import edu.upc.sistemas.edumatricula.academico.infraestructura.PeriodoAcademicoR
 import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.PeriodoRequest;
 import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.PeriodoResponse;
 import edu.upc.sistemas.edumatricula.excepcion.RecursoDuplicadoException;
+import edu.upc.sistemas.edumatricula.excepcion.RecursoNoEncontradoException;
 import edu.upc.sistemas.edumatricula.excepcion.ReglaNegocioException;
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -31,6 +35,40 @@ class PeriodoServiceTest {
 
 	@InjectMocks
 	private PeriodoService periodoService;
+
+	private PeriodoService conFecha(LocalDate hoy) {
+		Clock reloj = Clock.fixed(hoy.atStartOfDay(ZoneId.systemDefault()).toInstant(), ZoneId.systemDefault());
+		return new PeriodoService(periodoRepository, reloj);
+	}
+
+	@Test
+	void debeDevolverElPeriodoConMatriculaAbiertaHoy() {
+		LocalDate hoy = INICIO.plusDays(3);
+		PeriodoAcademico periodo = PeriodoAcademico.builder().id(4L).codigo("2027-I").inicioMatricula(INICIO)
+				.finMatricula(INICIO.plusDays(14)).finRetiro(INICIO.plusDays(30)).maxCreditos(22).build();
+		when(periodoRepository
+				.findFirstByEstadoAndInicioMatriculaLessThanEqualAndFinMatriculaGreaterThanEqualOrderByInicioMatriculaDesc(
+						EstadoPeriodo.ABIERTO, hoy, hoy))
+				.thenReturn(Optional.of(periodo));
+
+		PeriodoResponse vigente = conFecha(hoy).vigente();
+
+		assertThat(vigente.id()).isEqualTo(4L);
+		assertThat(vigente.codigo()).isEqualTo("2027-I");
+	}
+
+	@Test
+	void debeResponderNoEncontradoSiNoHayMatriculaAbierta() {
+		LocalDate hoy = INICIO.minusDays(10);
+		when(periodoRepository
+				.findFirstByEstadoAndInicioMatriculaLessThanEqualAndFinMatriculaGreaterThanEqualOrderByInicioMatriculaDesc(
+						EstadoPeriodo.ABIERTO, hoy, hoy))
+				.thenReturn(Optional.empty());
+
+		assertThatThrownBy(() -> conFecha(hoy).vigente())
+				.isInstanceOf(RecursoNoEncontradoException.class)
+				.hasMessageContaining("No hay un periodo con matrícula abierta");
+	}
 
 	private static PeriodoRequest solicitud(LocalDate finMatricula, LocalDate finRetiro) {
 		return new PeriodoRequest(" 2027-i ", INICIO, finMatricula, finRetiro, 22);
