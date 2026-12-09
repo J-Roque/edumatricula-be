@@ -10,8 +10,9 @@ import java.util.List;
 
 public interface MatriculaRepository extends JpaRepository<Matricula, Long> {
 
-    @EntityGraph(attributePaths = {"seccion", "seccion.curso"})
-    List<Matricula> findByEstudianteIdAndSeccionPeriodoIdAndEstado(Long estudianteId, Long periodoId, EstadoMatricula estado);
+    @EntityGraph(attributePaths = { "seccion", "seccion.curso" })
+    List<Matricula> findByEstudianteIdAndSeccionPeriodoIdAndEstado(Long estudianteId, Long periodoId,
+            EstadoMatricula estado);
 
     boolean existsByEstudianteIdAndSeccionId(Long estudianteId, Long seccionId);
 
@@ -20,4 +21,9 @@ public interface MatriculaRepository extends JpaRepository<Matricula, Long> {
     @Query("select m.seccion.id, count(m) from Matricula m "
             + "where m.seccion.periodo.id = :periodoId and m.estado = :estado group by m.seccion.id")
     List<Object[]> contarPorSeccion(Long periodoId, EstadoMatricula estado);
+
+    @EntityGraph(attributePaths = { "estudiante" })
+    List<Matricula> findBySeccionIdAndEstadoOrderByIdAsc(
+            Long seccionId,
+            EstadoMatricula estado);
 }
