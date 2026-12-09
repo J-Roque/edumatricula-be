@@ -48,7 +48,7 @@ class EstudianteServiceTest {
     private EstudianteService estudianteService;
 
     @Test
-    @DisplayName("EP04 / CA02.1 - Debe registrar estudiante activo con código único y rol ESTUDIANTE")
+    @DisplayName("Debe registrar estudiante activo con código único y rol ESTUDIANTE")
     void registrarEstudianteNuevoExitoso() {
         EstudianteRequest request = new EstudianteRequest(
                 "Camila", "Villafuerte", "71234567", "camila@computron.edu.pe", "Gastronomía", "Clave2026!"
@@ -79,7 +79,7 @@ class EstudianteServiceTest {
     }
 
     @Test
-    @DisplayName("CA02.1 - Debe generar contraseña por defecto cuando passwordInicial es nulo o vacío")
+    @DisplayName("Debe generar contraseña por defecto cuando passwordInicial es nulo o vacío")
     void registrarEstudianteConPasswordPorDefecto() {
         EstudianteRequest request = new EstudianteRequest(
                 "Ana", "Torres", "76543210", "ana@computron.edu.pe", "Contabilidad", "   "
@@ -97,7 +97,7 @@ class EstudianteServiceTest {
     }
 
     @Test
-    @DisplayName("EP04 / CA02.2 - Debe rechazar registro con RecursoDuplicadoException (409) si el DNI ya existe")
+    @DisplayName("Debe rechazar registro si el DNI ya existe")
     void registrarEstudianteConDniRepetidoLanzaExcepcion() {
         EstudianteRequest request = new EstudianteRequest(
                 "Luis", "Pérez", "71234567", "luis@computron.edu.pe", "Gestión Administrativa", null
@@ -111,7 +111,7 @@ class EstudianteServiceTest {
     }
 
     @Test
-    @DisplayName("CA02.2 - Debe rechazar registro con RecursoDuplicadoException (409) si el correo ya existe")
+    @DisplayName("Debe rechazar registro si el correo ya existe")
     void registrarEstudianteConEmailRepetidoLanzaExcepcion() {
         EstudianteRequest request = new EstudianteRequest(
                 "Luis", "Pérez", "79999999", "repetido@computron.edu.pe", "Gestión Administrativa", null
@@ -197,7 +197,7 @@ class EstudianteServiceTest {
     }
 
     @Test
-    @DisplayName("CA07.1 / CA07.2 - Obtener horario activo y total de créditos del estudiante autenticado")
+    @DisplayName("Obtener horario activo y total de créditos del estudiante autenticado")
     void obtenerMiHorarioConMatriculasActivas() {
         Usuario uEst = Usuario.builder().correo("camila@computron.edu.pe").activo(true).build();
         Estudiante est = Estudiante.builder().id(10L).codigo("2026001").nombres("Camila")
@@ -227,7 +227,7 @@ class EstudianteServiceTest {
         assertEquals("2026-II", horario.periodo());
         assertEquals(4, horario.totalCreditos());
         assertEquals(1, horario.cursos().size());
-        assertEquals("Contabilidad I", horario.cursos().get(0).nombreCurso());
+        assertEquals("Open Software", horario.cursos().get(0).nombreCurso());
         assertEquals(1, horario.cursos().get(0).horarios().size());
     }
 
@@ -236,7 +236,7 @@ class EstudianteServiceTest {
     void obtenerMiHorarioSinMatriculas() {
         Usuario uEst = Usuario.builder().correo("nuevo@computron.edu.pe").activo(true).build();
         Estudiante est = Estudiante.builder().id(11L).codigo("2026002").nombres("Ana")
-                .apellidos("Ruiz").dni("72222222").carrera("Contabilidad").usuario(uEst).build();
+                .apellidos("Ruiz").dni("72222222").carrera("Open Software").usuario(uEst).build();
 
         when(estudianteRepository.findByUsuarioCorreoIgnoreCase("nuevo@computron.edu.pe")).thenReturn(Optional.of(est));
         when(matriculaRepository.findByEstudianteIdAndEstadoAndSeccionPeriodoEstado(11L, EstadoMatricula.ACTIVA, EstadoPeriodo.ABIERTO))
