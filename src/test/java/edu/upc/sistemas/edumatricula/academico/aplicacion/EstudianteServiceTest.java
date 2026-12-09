@@ -227,7 +227,7 @@ class EstudianteServiceTest {
         assertEquals("2026-II", horario.periodo());
         assertEquals(4, horario.totalCreditos());
         assertEquals(1, horario.cursos().size());
-        assertEquals("Open Software", horario.cursos().get(0).nombreCurso());
+        assertEquals("Contabilidad I", horario.cursos().get(0).nombreCurso());
         assertEquals(1, horario.cursos().get(0).horarios().size());
     }
 

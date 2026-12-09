@@ -37,7 +37,7 @@ class CursoServiceTest {
     void registrarCursoExitoso() {
         CursoRequest req = new CursoRequest("mat101", "Matemática I", 4);
 
-        when(cursoRepository.existsByCodigoIgnoreCase("MAT101")).thenReturn(false);
+        when(cursoRepository.existsByCodigoIgnoreCase("mat101")).thenReturn(false);
         when(cursoRepository.save(any(Curso.class))).thenAnswer(inv -> {
             Curso c = inv.getArgument(0);
             c.setId(1L);
