@@ -59,6 +59,9 @@ public class MatriculaService {
     @Transactional
     public List<MatriculaResponse> matricular(String correo, List<Long> seccionIds) {
         Estudiante estudiante = buscarEstudiante(correo);
+        if (!estudiante.getUsuario().estaActivo()) {
+            throw new ReglaNegocioException("Su cuenta está desactivada. Comuníquese con Secretaría Académica");
+        }
 
         List<Seccion> elegidas = seccionIds.stream().distinct()
                 .map(id -> seccionRepository.findConBloqueoById(id)

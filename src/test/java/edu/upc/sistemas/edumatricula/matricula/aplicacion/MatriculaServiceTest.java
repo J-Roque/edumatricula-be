@@ -14,6 +14,8 @@ import edu.upc.sistemas.edumatricula.academico.infraestructura.PeriodoAcademicoR
 import edu.upc.sistemas.edumatricula.academico.infraestructura.SeccionRepository;
 import edu.upc.sistemas.edumatricula.excepcion.RecursoDuplicadoException;
 import edu.upc.sistemas.edumatricula.excepcion.ReglaNegocioException;
+import edu.upc.sistemas.edumatricula.iam.dominio.Rol;
+import edu.upc.sistemas.edumatricula.iam.dominio.Usuario;
 import edu.upc.sistemas.edumatricula.matricula.dominio.EstadoMatricula;
 import edu.upc.sistemas.edumatricula.matricula.dominio.Matricula;
 import edu.upc.sistemas.edumatricula.matricula.infraestructura.MatriculaRepository;
@@ -70,7 +72,8 @@ class MatriculaServiceTest {
 
 		periodo = PeriodoAcademico.builder().id(1L).codigo("2027-I").inicioMatricula(LocalDate.of(2027, 3, 1))
 				.finMatricula(LocalDate.of(2027, 3, 15)).finRetiro(LocalDate.of(2027, 4, 1)).maxCreditos(22).build();
-		estudiante = Estudiante.builder().id(7L).codigo("E001").nombres("Ana").apellidos("Quispe").build();
+		estudiante = Estudiante.builder().id(7L).codigo("E001").nombres("Ana").apellidos("Quispe")
+				.usuario(new Usuario(CORREO, "hash", Rol.ESTUDIANTE)).build();
 		docente = Docente.builder().id(3L).nombres("Luis").apellidos("Prado").build();
 
 		lenient().when(estudianteRepository.findByUsuarioCorreoIgnoreCase(CORREO)).thenReturn(Optional.of(estudiante));
@@ -186,6 +189,17 @@ class MatriculaServiceTest {
 		assertThatThrownBy(() -> matriculaService.matricular(CORREO, List.of(10L)))
 				.isInstanceOf(ReglaNegocioException.class)
 				.hasMessageContaining("es del 01/03/2027 al 04/03/2027");
+	}
+
+	@Test
+	void ca023EstudianteDesactivadoNoPuedeMatricularseAunqueTengaToken() {
+		estudiante.getUsuario().desactivar();
+		seccion(10L, curso(1L, "GA101", 4), 30, DiaSemana.LUNES, "08:00", "10:00");
+
+		assertThatThrownBy(() -> matriculaService.matricular(CORREO, List.of(10L)))
+				.isInstanceOf(ReglaNegocioException.class)
+				.hasMessageContaining("desactivada");
+		verify(matriculaRepository, never()).save(any());
 	}
 
 	@Test
