@@ -4,6 +4,7 @@ import edu.upc.sistemas.edumatricula.academico.aplicacion.EstudianteService;
 import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.CambiarEstadoRequest;
 import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.EstudianteRequest;
 import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.EstudianteResponse;
+import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.HorarioEstudianteResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -53,5 +54,11 @@ public class EstudianteController {
             @PathVariable Long id,
             @Valid @RequestBody CambiarEstadoRequest request) {
         return ResponseEntity.ok(estudianteService.cambiarEstado(id, request.activo()));
+    }
+
+    @GetMapping("/me/horario")
+    @Operation(summary = "Visualizar horario de estudiante")
+    public ResponseEntity<HorarioEstudianteResponse> obtenerMiHorario(Authentication authentication) {
+        return ResponseEntity.ok(estudianteService.obtenerMiHorario(authentication.getName()));
     }
 }

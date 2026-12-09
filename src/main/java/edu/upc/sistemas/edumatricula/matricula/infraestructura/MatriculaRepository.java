@@ -1,5 +1,6 @@
 package edu.upc.sistemas.edumatricula.matricula.infraestructura;
 
+import edu.upc.sistemas.edumatricula.academico.dominio.EstadoPeriodo;
 import edu.upc.sistemas.edumatricula.matricula.dominio.EstadoMatricula;
 import edu.upc.sistemas.edumatricula.matricula.dominio.Matricula;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -12,6 +13,13 @@ public interface MatriculaRepository extends JpaRepository<Matricula, Long> {
 
     @EntityGraph(attributePaths = {"seccion", "seccion.curso"})
     List<Matricula> findByEstudianteIdAndSeccionPeriodoIdAndEstado(Long estudianteId, Long periodoId, EstadoMatricula estado);
+
+    @EntityGraph(attributePaths = {"seccion", "seccion.curso", "seccion.docente", "seccion.periodo", "seccion.horarios"})
+    List<Matricula> findByEstudianteIdAndEstadoAndSeccionPeriodoEstado(
+            Long estudianteId,
+            EstadoMatricula estadoMatricula,
+            EstadoPeriodo estadoPeriodo
+    );
 
     boolean existsByEstudianteIdAndSeccionId(Long estudianteId, Long seccionId);
 

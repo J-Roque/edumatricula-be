@@ -1,13 +1,14 @@
 package edu.upc.sistemas.edumatricula.academico.aplicacion;
+import edu.upc.sistemas.edumatricula.academico.dominio.*;
+import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.*;
 import edu.upc.sistemas.edumatricula.excepcion.RecursoDuplicadoException;
 import edu.upc.sistemas.edumatricula.excepcion.RecursoNoEncontradoException;
-import edu.upc.sistemas.edumatricula.academico.dominio.Estudiante;
 import edu.upc.sistemas.edumatricula.iam.dominio.Rol;
 import edu.upc.sistemas.edumatricula.iam.dominio.Usuario;
 import edu.upc.sistemas.edumatricula.academico.infraestructura.EstudianteRepository;
 import edu.upc.sistemas.edumatricula.iam.infraestructura.UsuarioRepository;
-import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.EstudianteRequest;
-import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.EstudianteResponse;
+import edu.upc.sistemas.edumatricula.matricula.dominio.EstadoMatricula;
+import edu.upc.sistemas.edumatricula.matricula.dominio.Matricula;
 import edu.upc.sistemas.edumatricula.matricula.infraestructura.MatriculaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -103,8 +104,55 @@ public class EstudianteService {
     private String generarCodigoUnico() {
         return Year.now().getValue() + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
     }
+    @Transactional(readOnly = true)
+    public HorarioEstudianteResponse obtenerMiHorario(String emailAutenticado) {
+        Estudiante estudiante = estudianteRepository.findByUsuarioCorreoIgnoreCase(emailAutenticado)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Estudiante no encontrado"));
 
+        List<Matricula> matriculas = matriculaRepository.findByEstudianteIdAndEstadoAndSeccionPeriodoEstado(
+                estudiante.getId(),
+                EstadoMatricula.ACTIVA,
+                EstadoPeriodo.ABIERTO
+        );
 
+        String codigoPeriodo = matriculas.isEmpty()
+                ? ""
+                : matriculas.get(0).getSeccion().getPeriodo().getCodigo();
+
+        List<CursoHorarioDTO> cursos = matriculas.stream().map(m -> {
+            Seccion seccion = m.getSeccion();
+            Curso curso = seccion.getCurso();
+            Docente docente = seccion.getDocente();
+
+            List<BloqueHorarioDTO> bloques = seccion.getHorarios().stream()
+                    .map(b -> new BloqueHorarioDTO(b.getDiaSemana(), b.getHoraInicio(), b.getHoraFin()))
+                    .toList();
+
+            return new CursoHorarioDTO(
+                    curso.getCodigo(),
+                    curso.getNombre(),
+                    curso.getCreditos(),
+                    seccion.getCodigo(),
+                    seccion.getAula(),
+                    docente.getNombres() + " " + docente.getApellidos(),
+                    bloques
+            );
+        }).toList();
+
+        int totalCreditos = cursos.stream()
+                .mapToInt(CursoHorarioDTO::creditos)
+                .sum();
+
+        return new HorarioEstudianteResponse(
+                estudiante.getCodigo(),
+                estudiante.getNombres() + " " + estudiante.getApellidos(),
+                estudiante.getDni(),
+                estudiante.getCarrera(),
+                codigoPeriodo,
+                totalCreditos,
+                cursos
+        );
+    }
 
     private EstudianteResponse toResponse(Estudiante e) {
         return new EstudianteResponse(
