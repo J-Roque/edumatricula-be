@@ -6,7 +6,5 @@ public record DocenteResponse(
         String apellidos,
         String especialidad,
         String correo,
-        String telefono,
-        String correo_per,
         Boolean activo
 ) {}

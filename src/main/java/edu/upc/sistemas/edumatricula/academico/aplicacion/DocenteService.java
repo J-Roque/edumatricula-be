@@ -1,4 +1,6 @@
 package edu.upc.sistemas.edumatricula.academico.aplicacion;
+import edu.upc.sistemas.edumatricula.academico.dominio.EstadoPeriodo;
+import edu.upc.sistemas.edumatricula.academico.infraestructura.SeccionRepository;
 import edu.upc.sistemas.edumatricula.excepcion.*;
 import edu.upc.sistemas.edumatricula.academico.dominio.Docente;
 import edu.upc.sistemas.edumatricula.iam.dominio.Rol;
@@ -20,6 +22,7 @@ public class DocenteService {
 
     private final DocenteRepository docenteRepository;
     private final UsuarioRepository usuarioRepository;
+    private final SeccionRepository seccionRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Transactional(readOnly = true)
@@ -50,8 +53,6 @@ public class DocenteService {
                 .nombres(req.nombres().trim())
                 .apellidos(req.apellidos().trim())
                 .especialidad(req.especialidad().trim())
-                .telefono(req.telefono().trim())
-                .correo_per(req.correo_per().trim())
                 .build();
         return toResponse(docenteRepository.save(docente));
     }
@@ -80,10 +81,9 @@ public class DocenteService {
         Docente docente = docenteRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Docente no encontrado con id: " + id));
 
-        //secciones
-        //if (!activo && docenteRepository.tieneSeccionesAbiertas(id)) {
-        //    throw new ReglaNegocioException("No se puede desactivar al docente porque tiene secciones abiertas asignadas");
-        //}
+        if (!activo && seccionRepository.existsByDocenteIdAndPeriodoEstado(id, EstadoPeriodo.ABIERTO)) {
+            throw new ReglaNegocioException("No se puede desactivar al docente porque tiene secciones abiertas");
+        }
 
         docente.getUsuario().setActivo(activo);
         return toResponse(docenteRepository.save(docente));
@@ -96,8 +96,6 @@ public class DocenteService {
                 d.getApellidos(),
                 d.getEspecialidad(),
                 d.getUsuario().getCorreo(),
-                d.getTelefono(),
-                d.getCorreo_per(),
                 d.getUsuario().estaActivo()
         );
     }

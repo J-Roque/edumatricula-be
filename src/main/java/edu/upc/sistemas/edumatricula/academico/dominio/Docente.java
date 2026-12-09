@@ -28,10 +28,4 @@ public class Docente {
 
     @Column(nullable = false)
     private String especialidad;
-
-    @Column(nullable = false)
-    private String telefono;
-
-    @Column(nullable = false)
-    private String correo_per;
 }

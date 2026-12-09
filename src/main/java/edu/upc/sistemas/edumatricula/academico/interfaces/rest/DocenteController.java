@@ -44,7 +44,7 @@ public class DocenteController {
     }
 
     @PatchMapping("/{id}/estado")
-    @Operation(summary = "Activar o desactivar un docente (valida que no tenga secciones abiertas)")
+    @Operation(summary = "Activar o desactivar un docente")
     public ResponseEntity<DocenteResponse> cambiarEstado(
             @PathVariable Long id,
             @Valid @RequestBody CambiarEstadoRequest request) {

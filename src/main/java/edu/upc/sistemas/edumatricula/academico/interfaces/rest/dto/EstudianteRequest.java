@@ -8,7 +8,5 @@ public record EstudianteRequest(
         @NotBlank @Size(max = 8) String dni,
         @NotBlank @Email String correo,
         @NotBlank String carrera,
-        @NotBlank String telefono,
-        @NotBlank @Email String correo_per,
         String passwordInicial
 ) {}

@@ -8,7 +8,5 @@ public record DocenteRequest(
         @NotBlank String apellidos,
         @NotBlank String especialidad,
         @NotBlank @Email String correo,
-        @NotBlank String telefono,
-        @NotBlank @Email String correo_per,
         String passwordInicial
 ) {}

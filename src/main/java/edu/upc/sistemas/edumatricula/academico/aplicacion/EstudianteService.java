@@ -8,6 +8,7 @@ import edu.upc.sistemas.edumatricula.academico.infraestructura.EstudianteReposit
 import edu.upc.sistemas.edumatricula.iam.infraestructura.UsuarioRepository;
 import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.EstudianteRequest;
 import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.EstudianteResponse;
+import edu.upc.sistemas.edumatricula.matricula.infraestructura.MatriculaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -23,6 +24,7 @@ public class EstudianteService {
 
     private final EstudianteRepository estudianteRepository;
     private final UsuarioRepository usuarioRepository;
+    private final MatriculaRepository matriculaRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Transactional(readOnly = true)
@@ -60,8 +62,6 @@ public class EstudianteService {
                 .apellidos(req.apellidos().trim())
                 .dni(req.dni().trim())
                 .carrera(req.carrera().trim())
-                .telefono(req.telefono().trim())
-                .correo_per(req.correo_per().trim())
                 .build();
 
         return toResponse(estudianteRepository.save(estudiante));
@@ -104,6 +104,8 @@ public class EstudianteService {
         return Year.now().getValue() + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
     }
 
+
+
     private EstudianteResponse toResponse(Estudiante e) {
         return new EstudianteResponse(
                 e.getId(),
@@ -113,8 +115,6 @@ public class EstudianteService {
                 e.getDni(),
                 e.getUsuario().getCorreo(),
                 e.getCarrera(),
-                e.getTelefono(),
-                e.getCorreo_per(),
                 e.getUsuario().estaActivo()
         );
     }
