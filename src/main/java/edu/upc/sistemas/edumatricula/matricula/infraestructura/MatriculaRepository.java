@@ -7,13 +7,17 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface MatriculaRepository extends JpaRepository<Matricula, Long> {
 
     @EntityGraph(attributePaths = {"seccion", "seccion.curso"})
     List<Matricula> findByEstudianteIdAndSeccionPeriodoIdAndEstado(Long estudianteId, Long periodoId, EstadoMatricula estado);
 
-    boolean existsByEstudianteIdAndSeccionId(Long estudianteId, Long seccionId);
+    Optional<Matricula> findByEstudianteIdAndSeccionId(Long estudianteId, Long seccionId);
+
+    @EntityGraph(attributePaths = {"seccion", "seccion.curso", "seccion.periodo"})
+    Optional<Matricula> findByIdAndEstudianteId(Long id, Long estudianteId);
 
     long countBySeccionIdAndEstado(Long seccionId, EstadoMatricula estado);
 

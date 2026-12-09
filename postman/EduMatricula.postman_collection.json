@@ -2182,7 +2182,8 @@
 								"type": "text/javascript",
 								"exec": [
 									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
-									"pm.test(\"Queda ACTIVA\", () => pm.expect(pm.response.json()[0].estado).to.eql(\"ACTIVA\"));"
+									"pm.test(\"Queda ACTIVA\", () => pm.expect(pm.response.json()[0].estado).to.eql(\"ACTIVA\"));",
+									"pm.collectionVariables.set(\"matriculaAId\", pm.response.json()[0].id);"
 								]
 							}
 						}
@@ -2685,6 +2686,281 @@
 								{
 									"key": "token",
 									"value": "{{tokenSecretaria}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"seccionIds\": [\n    {{seccionAId}}\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "5. Retiro (HU06)",
+			"description": "Ejecutar después de **4. Matrícula**: usa la matrícula de la sección A del estudiante 1. El caso de plazo vencido (CA06.2) está cubierto en las pruebas unitarias (EP14), porque requiere cambiar la fecha.",
+			"item": [
+				{
+					"name": "Otro estudiante no puede retirar esa matrícula",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 404\", () => pm.response.to.have.status(404));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/matriculas/{{matriculaAId}}/retiro",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"matriculas",
+								"{{matriculaAId}}",
+								"retiro"
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAlumno2}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Secretaría no puede usar el retiro",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 403\", () => pm.response.to.have.status(403));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/matriculas/{{matriculaAId}}/retiro",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"matriculas",
+								"{{matriculaAId}}",
+								"retiro"
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenSecretaria}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "EP14 - Retiro dentro del plazo (CA06.1)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Queda RETIRADA\", () => pm.expect(pm.response.json().estado).to.eql(\"RETIRADA\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/matriculas/{{matriculaAId}}/retiro",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"matriculas",
+								"{{matriculaAId}}",
+								"retiro"
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAlumno1}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "CA06.1 - La oferta ya no la muestra como matriculada",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"const a = pm.response.json().find((s) => s.seccionId === Number(pm.collectionVariables.get(\"seccionAId\")));",
+									"pm.test(\"Ya no está matriculado ni tiene matriculaId\", () => {",
+									"    pm.expect(a.matriculado).to.eql(false);",
+									"    pm.expect(a.matriculaId).to.eql(null);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/periodos/{{periodoVigenteId}}/oferta",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"periodos",
+								"{{periodoVigenteId}}",
+								"oferta"
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAlumno1}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Retirarse dos veces",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 422\", () => pm.response.to.have.status(422));",
+									"pm.test(\"Indica que ya se retiró\", () => pm.expect(pm.response.json().detail).to.include(\"Ya se retiró\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/matriculas/{{matriculaAId}}/retiro",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"matriculas",
+								"{{matriculaAId}}",
+								"retiro"
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAlumno1}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Volver a matricularse reactiva la misma matrícula",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+									"pm.test(\"Es la misma matrícula y vuelve a ACTIVA\", () => {",
+									"    pm.expect(pm.response.json()[0].id).to.eql(Number(pm.collectionVariables.get(\"matriculaAId\")));",
+									"    pm.expect(pm.response.json()[0].estado).to.eql(\"ACTIVA\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/matriculas",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"matriculas"
+							]
+						},
+						"description": "",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAlumno1}}",
 									"type": "string"
 								}
 							]
