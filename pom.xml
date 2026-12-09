@@ -21,6 +21,8 @@
 	</licenses>
 	<properties>
 		<java.version>25</java.version>
+		<sonar.projectKey>edumatricula-be</sonar.projectKey>
+		<sonar.projectName>EduMatrícula API</sonar.projectName>
 	</properties>
 	<dependencies>
 		<dependency>
