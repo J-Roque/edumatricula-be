@@ -202,4 +202,18 @@ class SeccionServiceTest {
 		assertThatThrownBy(() -> seccionService.registrar(solicitud(bloque(DiaSemana.LUNES, "08:00", "10:00"))))
 				.isInstanceOf(RecursoNoEncontradoException.class);
 	}
+
+	@Test
+	void elDocenteVeSoloSusSecciones() {
+		Seccion propia = Seccion.builder().id(7L).codigo("GA101-A").periodo(periodo).curso(curso).docente(docente)
+				.vacantes(30).aula("Taller 1").build();
+		propia.reemplazarHorarios(List.of());
+		when(seccionRepository.findByDocenteUsuarioCorreoIgnoreCaseOrderByIdAsc("luis@edumatricula.local"))
+				.thenReturn(List.of(propia));
+
+		List<SeccionResponse> secciones = seccionService.listarDelDocente("luis@edumatricula.local");
+
+		assertThat(secciones).extracting(SeccionResponse::codigo).containsExactly("GA101-A");
+		assertThat(secciones.get(0).cursoNombre()).isEqualTo("Cocina básica");
+	}
 }

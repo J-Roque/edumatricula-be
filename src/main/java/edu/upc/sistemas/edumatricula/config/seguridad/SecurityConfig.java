@@ -84,6 +84,7 @@ public class SecurityConfig {
 
 				// Docente: evaluaciones y notas de sus secciones (HU08, HU09)
 				.requestMatchers("/api/secciones/*/evaluaciones", "/api/secciones/*/notas").hasRole(DOCENTE)
+				.requestMatchers("/api/docentes/me/**").hasRole(DOCENTE)
 
 				// Secretaría: mantenimientos y reportes (HU02, HU03, HU04, HU11, HU12)
 				.requestMatchers(
