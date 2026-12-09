@@ -1,7 +1,9 @@
 package edu.upc.sistemas.edumatricula.academico.aplicacion;
 
 import edu.upc.sistemas.edumatricula.excepcion.RecursoDuplicadoException;
+import edu.upc.sistemas.edumatricula.excepcion.RecursoNoEncontradoException;
 import edu.upc.sistemas.edumatricula.excepcion.ReglaNegocioException;
+import edu.upc.sistemas.edumatricula.academico.dominio.EstadoPeriodo;
 import edu.upc.sistemas.edumatricula.academico.dominio.PeriodoAcademico;
 import edu.upc.sistemas.edumatricula.academico.infraestructura.PeriodoAcademicoRepository;
 import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.PeriodoRequest;
@@ -11,6 +13,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -18,12 +22,23 @@ import java.util.List;
 public class PeriodoService {
 
     private final PeriodoAcademicoRepository periodoRepository;
+    private final Clock reloj;
 
     @Transactional(readOnly = true)
     public List<PeriodoResponse> listarTodos() {
         return periodoRepository.findAll(Sort.by(Sort.Direction.DESC, "inicioMatricula")).stream()
                 .map(this::toResponse)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public PeriodoResponse vigente() {
+        LocalDate hoy = LocalDate.now(reloj);
+        return periodoRepository
+                .findFirstByEstadoAndInicioMatriculaLessThanEqualAndFinMatriculaGreaterThanEqualOrderByInicioMatriculaDesc(
+                        EstadoPeriodo.ABIERTO, hoy, hoy)
+                .map(this::toResponse)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No hay un periodo con matrícula abierta en este momento"));
     }
 
     @Transactional

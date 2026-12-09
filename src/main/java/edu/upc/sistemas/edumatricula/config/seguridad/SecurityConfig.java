@@ -79,7 +79,7 @@ public class SecurityConfig {
 
 				// Estudiante: sus datos, la oferta del periodo y su matrícula (HU05, HU06, HU07, HU10)
 				.requestMatchers("/api/estudiantes/me/**").hasRole(ESTUDIANTE)
-				.requestMatchers(HttpMethod.GET, "/api/periodos/*/oferta").hasRole(ESTUDIANTE)
+				.requestMatchers(HttpMethod.GET, "/api/periodos/vigente", "/api/periodos/*/oferta").hasRole(ESTUDIANTE)
 				.requestMatchers("/api/matriculas/**").hasRole(ESTUDIANTE)
 
 				// Docente: evaluaciones y notas de sus secciones (HU08, HU09)

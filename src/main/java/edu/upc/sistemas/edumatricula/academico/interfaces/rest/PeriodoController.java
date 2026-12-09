@@ -17,19 +17,27 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/periodos")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('SECRETARIA')")
 @Tag(name = "Periodos", description = "Periodos académicos con fechas de matrícula, retiro y límite de créditos")
 public class PeriodoController {
 
     private final PeriodoService periodoService;
 
     @GetMapping
+    @PreAuthorize("hasRole('SECRETARIA')")
     @Operation(summary = "Listar los periodos académicos")
     public ResponseEntity<List<PeriodoResponse>> listar() {
         return ResponseEntity.ok(periodoService.listarTodos());
     }
 
+    @GetMapping("/vigente")
+    @PreAuthorize("hasRole('ESTUDIANTE')")
+    @Operation(summary = "Obtener el periodo con matrícula abierta hoy")
+    public ResponseEntity<PeriodoResponse> vigente() {
+        return ResponseEntity.ok(periodoService.vigente());
+    }
+
     @PostMapping
+    @PreAuthorize("hasRole('SECRETARIA')")
     @Operation(summary = "Registrar un periodo académico")
     public ResponseEntity<PeriodoResponse> crear(@Valid @RequestBody PeriodoRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(periodoService.registrar(request));
