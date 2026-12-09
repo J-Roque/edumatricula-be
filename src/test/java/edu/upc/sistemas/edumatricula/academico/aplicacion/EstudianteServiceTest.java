@@ -4,6 +4,14 @@ import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.EstudianteRes
 import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.HorarioEstudianteResponse;
 import edu.upc.sistemas.edumatricula.academico.dominio.*;
 import edu.upc.sistemas.edumatricula.academico.infraestructura.EstudianteRepository;
+import edu.upc.sistemas.edumatricula.evaluacion.aplicacion.PromedioService;
+import edu.upc.sistemas.edumatricula.evaluacion.aplicacion.ResultadoPromedio;
+import edu.upc.sistemas.edumatricula.evaluacion.dominio.CondicionAcademica;
+import edu.upc.sistemas.edumatricula.evaluacion.dominio.Evaluacion;
+import edu.upc.sistemas.edumatricula.evaluacion.dominio.Nota;
+import edu.upc.sistemas.edumatricula.evaluacion.infraestructura.EvaluacionRepository;
+import edu.upc.sistemas.edumatricula.evaluacion.infraestructura.NotaRepository;
+import edu.upc.sistemas.edumatricula.evaluacion.interfaces.rest.dto.EstudianteNotasResponse;
 import edu.upc.sistemas.edumatricula.excepcion.RecursoDuplicadoException;
 import edu.upc.sistemas.edumatricula.excepcion.RecursoNoEncontradoException;
 import edu.upc.sistemas.edumatricula.iam.dominio.Rol;
@@ -21,6 +29,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.math.BigDecimal;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
@@ -43,6 +52,15 @@ class EstudianteServiceTest {
 
     @Mock
     private PasswordEncoder passwordEncoder;
+
+    @Mock
+    private EvaluacionRepository evaluacionRepository;
+
+    @Mock
+    private NotaRepository notaRepository;
+
+    @Mock
+    private PromedioService promedioService;
 
     @InjectMocks
     private EstudianteService estudianteService;
@@ -181,7 +199,7 @@ class EstudianteServiceTest {
     }
 
     @Test
-    @DisplayName("CA02.3 - Desactivar estudiante deshabilita su usuario y conserva su registro")
+    @DisplayName("Desactivar estudiante deshabilita su usuario y conserva su registro")
     void cambiarEstadoEstudiante() {
         Usuario u = Usuario.builder().correo("est@computron.edu.pe").rol(Rol.ESTUDIANTE).activo(true).build();
         Estudiante e = Estudiante.builder().id(1L).codigo("2026ABC").nombres("Juan").apellidos("Díaz")
@@ -232,7 +250,7 @@ class EstudianteServiceTest {
     }
 
     @Test
-    @DisplayName("HU07 - Obtener horario vacío cuando no tiene matrículas activas")
+    @DisplayName("Obtener horario vacío cuando no tiene matrículas activas")
     void obtenerMiHorarioSinMatriculas() {
         Usuario uEst = Usuario.builder().correo("nuevo@computron.edu.pe").activo(true).build();
         Estudiante est = Estudiante.builder().id(11L).codigo("2026002").nombres("Ana")
@@ -247,5 +265,117 @@ class EstudianteServiceTest {
         assertEquals("", horario.periodo());
         assertEquals(0, horario.totalCreditos());
         assertTrue(horario.cursos().isEmpty());
+    }
+
+    @Test
+    @DisplayName("Retornar las notas por evaluación, el promedio y la condición APROBADO del estudiante")
+    void obtenerMisNotasCursoAprobado() {
+        Usuario uEst = Usuario.builder().correo("camila@computron.edu.pe").activo(true).build();
+        Estudiante est = Estudiante.builder()
+                .id(10L).codigo("2026001").nombres("Camila").apellidos("Villafuerte")
+                .dni("71234567").carrera("Ingeniería").usuario(uEst).build();
+
+        PeriodoAcademico periodo = PeriodoAcademico.builder()
+                .id(1L).codigo("2026-II").estado(EstadoPeriodo.ABIERTO).build();
+        Curso curso = Curso.builder()
+                .id(5L).codigo("CON101").nombre("Contabilidad I").creditos(4).build();
+        Docente docente = Docente.builder()
+                .id(3L).nombres("Milton").apellidos("Malca").build();
+        Seccion seccion = Seccion.builder()
+                .id(20L).codigo("S01").curso(curso).periodo(periodo).docente(docente).build();
+
+        Matricula matricula = Matricula.builder()
+                .id(100L).estudiante(est).seccion(seccion).estado(EstadoMatricula.ACTIVA).build();
+
+        Evaluacion pc1 = Evaluacion.builder().id(1L).seccion(seccion).nombre("PC1").peso(new BigDecimal("30.00")).build();
+        Evaluacion pc2 = Evaluacion.builder().id(2L).seccion(seccion).nombre("PC2").peso(new BigDecimal("30.00")).build();
+        Evaluacion ef = Evaluacion.builder().id(3L).seccion(seccion).nombre("EF").peso(new BigDecimal("40.00")).build();
+
+        Nota n1 = Nota.builder().id(11L).matricula(matricula).evaluacion(pc1).valor(new BigDecimal("12.00")).build();
+        Nota n2 = Nota.builder().id(12L).matricula(matricula).evaluacion(pc2).valor(new BigDecimal("14.00")).build();
+        Nota n3 = Nota.builder().id(13L).matricula(matricula).evaluacion(ef).valor(new BigDecimal("16.00")).build();
+
+        when(estudianteRepository.findByUsuarioCorreoIgnoreCase("camila@computron.edu.pe"))
+                .thenReturn(Optional.of(est));
+        when(matriculaRepository.findByEstudianteIdAndEstadoAndSeccionPeriodoEstado(
+                10L, EstadoMatricula.ACTIVA, EstadoPeriodo.ABIERTO))
+                .thenReturn(List.of(matricula));
+        when(evaluacionRepository.findBySeccion_Id(20L)).thenReturn(List.of(pc1, pc2, ef));
+        when(notaRepository.findByMatricula_Id(100L)).thenReturn(List.of(n1, n2, n3));
+        when(promedioService.calcular(List.of(pc1, pc2, ef), List.of(n1, n2, n3)))
+                .thenReturn(new ResultadoPromedio(new BigDecimal("14.20"), 14, CondicionAcademica.APROBADO));
+
+        EstudianteNotasResponse response = estudianteService.obtenerMisNotas("camila@computron.edu.pe");
+
+        assertEquals("2026001", response.codigoEstudiante());
+        assertEquals("2026-II", response.periodo());
+        assertEquals(1, response.cursos().size());
+
+        var cursoNotas = response.cursos().getFirst();
+        assertEquals("CON101", cursoNotas.codigoCurso());
+        assertEquals(3, cursoNotas.evaluaciones().size());
+        assertEquals(14, cursoNotas.promedio());
+        assertEquals(CondicionAcademica.APROBADO, cursoNotas.condicion());
+    }
+
+    @Test
+    @DisplayName("CA10.1 - Debe mostrar evaluación pendiente (valor null) y condición EN_CURSO cuando falta una nota")
+    void obtenerMisNotasConEvaluacionPendienteEnCurso() {
+        Usuario uEst = Usuario.builder().correo("camila@computron.edu.pe").activo(true).build();
+        Estudiante est = Estudiante.builder()
+                .id(10L).codigo("2026001").nombres("Camila").apellidos("Villafuerte").usuario(uEst).build();
+
+        PeriodoAcademico periodo = PeriodoAcademico.builder()
+                .id(1L).codigo("2026-II").estado(EstadoPeriodo.ABIERTO).build();
+        Curso curso = Curso.builder()
+                .id(5L).codigo("MAT101").nombre("Matemática I").creditos(4).build();
+        Docente docente = Docente.builder()
+                .id(3L).nombres("Milton").apellidos("Malca").build();
+        Seccion seccion = Seccion.builder()
+                .id(21L).codigo("S01").curso(curso).periodo(periodo).docente(docente).build();
+
+        Matricula matricula = Matricula.builder()
+                .id(101L).estudiante(est).seccion(seccion).estado(EstadoMatricula.ACTIVA).build();
+
+        Evaluacion pc1 = Evaluacion.builder().id(1L).seccion(seccion).nombre("PC1").peso(new BigDecimal("50.00")).build();
+        Evaluacion ef = Evaluacion.builder().id(2L).seccion(seccion).nombre("EF").peso(new BigDecimal("50.00")).build();
+        Nota n1 = Nota.builder().id(11L).matricula(matricula).evaluacion(pc1).valor(new BigDecimal("15.00")).build();
+
+        when(estudianteRepository.findByUsuarioCorreoIgnoreCase("camila@computron.edu.pe"))
+                .thenReturn(Optional.of(est));
+        when(matriculaRepository.findByEstudianteIdAndEstadoAndSeccionPeriodoEstado(
+                10L, EstadoMatricula.ACTIVA, EstadoPeriodo.ABIERTO))
+                .thenReturn(List.of(matricula));
+        when(evaluacionRepository.findBySeccion_Id(21L)).thenReturn(List.of(pc1, ef));
+        when(notaRepository.findByMatricula_Id(101L)).thenReturn(List.of(n1));
+        when(promedioService.calcular(List.of(pc1, ef), List.of(n1)))
+                .thenReturn(new ResultadoPromedio(null, null, CondicionAcademica.EN_CURSO));
+
+        EstudianteNotasResponse response = estudianteService.obtenerMisNotas("camila@computron.edu.pe");
+
+        var cursoNotas = response.cursos().getFirst();
+        assertNull(cursoNotas.promedio());
+        assertEquals(CondicionAcademica.EN_CURSO, cursoNotas.condicion());
+        assertEquals(new BigDecimal("15.00"), cursoNotas.evaluaciones().get(0).valor());
+        assertNull(cursoNotas.evaluaciones().get(1).valor());
+    }
+
+    @Test
+    @DisplayName("HU10 - Debe retornar lista de cursos vacía cuando el estudiante no tiene matrículas activas")
+    void obtenerMisNotasSinMatriculas() {
+        Usuario uEst = Usuario.builder().correo("nuevo@computron.edu.pe").activo(true).build();
+        Estudiante est = Estudiante.builder()
+                .id(12L).codigo("2026099").nombres("Ana").apellidos("Ruiz").usuario(uEst).build();
+
+        when(estudianteRepository.findByUsuarioCorreoIgnoreCase("nuevo@computron.edu.pe"))
+                .thenReturn(Optional.of(est));
+        when(matriculaRepository.findByEstudianteIdAndEstadoAndSeccionPeriodoEstado(
+                12L, EstadoMatricula.ACTIVA, EstadoPeriodo.ABIERTO))
+                .thenReturn(List.of());
+
+        EstudianteNotasResponse response = estudianteService.obtenerMisNotas("nuevo@computron.edu.pe");
+
+        assertEquals("", response.periodo());
+        assertTrue(response.cursos().isEmpty());
     }
 }

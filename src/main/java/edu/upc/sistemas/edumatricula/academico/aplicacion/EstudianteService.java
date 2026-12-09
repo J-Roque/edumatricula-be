@@ -1,6 +1,15 @@
 package edu.upc.sistemas.edumatricula.academico.aplicacion;
 import edu.upc.sistemas.edumatricula.academico.dominio.*;
 import edu.upc.sistemas.edumatricula.academico.interfaces.rest.dto.*;
+import edu.upc.sistemas.edumatricula.evaluacion.aplicacion.PromedioService;
+import edu.upc.sistemas.edumatricula.evaluacion.aplicacion.ResultadoPromedio;
+import edu.upc.sistemas.edumatricula.evaluacion.dominio.Evaluacion;
+import edu.upc.sistemas.edumatricula.evaluacion.dominio.Nota;
+import edu.upc.sistemas.edumatricula.evaluacion.infraestructura.EvaluacionRepository;
+import edu.upc.sistemas.edumatricula.evaluacion.infraestructura.NotaRepository;
+import edu.upc.sistemas.edumatricula.evaluacion.interfaces.rest.dto.CursoNotasResponse;
+import edu.upc.sistemas.edumatricula.evaluacion.interfaces.rest.dto.EstudianteNotasResponse;
+import edu.upc.sistemas.edumatricula.evaluacion.interfaces.rest.dto.NotaEvaluacionDTO;
 import edu.upc.sistemas.edumatricula.excepcion.RecursoDuplicadoException;
 import edu.upc.sistemas.edumatricula.excepcion.RecursoNoEncontradoException;
 import edu.upc.sistemas.edumatricula.iam.dominio.Rol;
@@ -15,9 +24,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.Year;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -27,6 +40,9 @@ public class EstudianteService {
     private final UsuarioRepository usuarioRepository;
     private final MatriculaRepository matriculaRepository;
     private final PasswordEncoder passwordEncoder;
+    private final EvaluacionRepository evaluacionRepository;
+    private final NotaRepository notaRepository;
+    private final PromedioService promedioService;
 
     @Transactional(readOnly = true)
     public List<EstudianteResponse> listarTodos() {
@@ -150,6 +166,71 @@ public class EstudianteService {
                 estudiante.getCarrera(),
                 codigoPeriodo,
                 totalCreditos,
+                cursos
+        );
+    }
+    @Transactional(readOnly = true)
+    public EstudianteNotasResponse obtenerMisNotas(String emailAutenticado) {
+        Estudiante estudiante = estudianteRepository.findByUsuarioCorreoIgnoreCase(emailAutenticado)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Estudiante no encontrado"));
+
+        List<Matricula> matriculas = matriculaRepository.findByEstudianteIdAndEstadoAndSeccionPeriodoEstado(
+                estudiante.getId(),
+                EstadoMatricula.ACTIVA,
+                EstadoPeriodo.ABIERTO
+        );
+
+        String periodoCodigo = matriculas.isEmpty()
+                ? ""
+                : matriculas.get(0).getSeccion().getPeriodo().getCodigo();
+
+        List<CursoNotasResponse> cursos = matriculas.stream().map(matricula -> {
+            var seccion = matricula.getSeccion();
+            var curso = seccion.getCurso();
+
+            // Ordenadas por ID igual que en NotaService.consultarNotas()
+            List<Evaluacion> evaluaciones = evaluacionRepository.findBySeccion_Id(seccion.getId())
+                    .stream()
+                    .sorted(Comparator.comparing(Evaluacion::getId))
+                    .toList();
+
+            List<Nota> notas = notaRepository.findByMatricula_Id(matricula.getId());
+
+            Map<Long, BigDecimal> notasPorEvaluacion = notas.stream()
+                    .collect(Collectors.toMap(
+                            n -> n.getEvaluacion().getId(),
+                            Nota::getValor
+                    ));
+
+            List<NotaEvaluacionDTO> items = evaluaciones.stream()
+                    .map(ev -> new NotaEvaluacionDTO(
+                            ev.getId(),
+                            ev.getNombre(),
+                            ev.getPeso(),
+                            notasPorEvaluacion.get(ev.getId())
+                    ))
+                    .toList();
+
+            // Reutiliza directamente tu PromedioService (HU09)
+            ResultadoPromedio resultado = promedioService.calcular(evaluaciones, notas);
+
+            return new CursoNotasResponse(
+                    matricula.getId(),
+                    curso.getCodigo(),
+                    curso.getNombre(),
+                    curso.getCreditos(),
+                    seccion.getCodigo(),
+                    items,
+                    resultado.promedioPonderado(),
+                    resultado.promedio(),
+                    resultado.condicion()
+            );
+        }).toList();
+
+        return new EstudianteNotasResponse(
+                estudiante.getCodigo(),
+                estudiante.getNombres() + " " + estudiante.getApellidos(),
+                periodoCodigo,
                 cursos
         );
     }
