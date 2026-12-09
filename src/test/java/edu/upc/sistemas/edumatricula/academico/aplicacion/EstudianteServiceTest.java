@@ -319,7 +319,7 @@ class EstudianteServiceTest {
     }
 
     @Test
-    @DisplayName("CA10.1 - Debe mostrar evaluación pendiente (valor null) y condición EN_CURSO cuando falta una nota")
+    @DisplayName("Debe mostrar evaluación pendiente y condición EN_CURSO cuando falta una nota")
     void obtenerMisNotasConEvaluacionPendienteEnCurso() {
         Usuario uEst = Usuario.builder().correo("camila@computron.edu.pe").activo(true).build();
         Estudiante est = Estudiante.builder()
@@ -361,7 +361,7 @@ class EstudianteServiceTest {
     }
 
     @Test
-    @DisplayName("HU10 - Debe retornar lista de cursos vacía cuando el estudiante no tiene matrículas activas")
+    @DisplayName("Debe retornar lista de cursos vacía cuando el estudiante no tiene matrículas activas")
     void obtenerMisNotasSinMatriculas() {
         Usuario uEst = Usuario.builder().correo("nuevo@computron.edu.pe").activo(true).build();
         Estudiante est = Estudiante.builder()
