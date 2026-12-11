@@ -35,3 +35,6 @@ build/
 
 ### Logs de la API ###
 logs/
+
+### SonarQube ###
+.sonar/
