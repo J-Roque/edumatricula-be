@@ -1,5 +1,6 @@
 # Solo la base de datos (desarrollo):  docker compose up -d
 # Sistema completo (API, frontend y base de datos):  docker compose --profile completo up -d --build
+# SonarQube en http://localhost:9000:  docker compose --profile calidad up -d sonarqube
 # El frontend se construye desde ../edumatricula-fe; si está en otra carpeta, definir FRONT_DIR en el .env.
 services:
   postgres:
@@ -44,5 +45,15 @@ services:
       - api
     restart: unless-stopped
 
+  sonarqube:
+    profiles: ["calidad"]
+    image: sonarqube:community
+    container_name: edumatricula-sonarqube
+    ports:
+      - "9000:9000"
+    volumes:
+      - sonarqube-datos:/opt/sonarqube/data
+
 volumes:
   edumatricula-datos:
+  sonarqube-datos:
